@@ -71,32 +71,30 @@
 
 ## Traceability
 
-*Populated by roadmap creation.*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SETUP-01 | — | Pending |
-| SETUP-02 | — | Pending |
-| SETUP-03 | — | Pending |
-| SETUP-04 | — | Pending |
-| GRID-01 | — | Pending |
-| GRID-02 | — | Pending |
-| ENTRY-01 | — | Pending |
-| ENTRY-02 | — | Pending |
-| INTERACT-01 | — | Pending |
-| INTERACT-02 | — | Pending |
-| INTERACT-03 | — | Pending |
-| RELY-01 | — | Pending |
-| RELY-02 | — | Pending |
-| APPEAR-01 | — | Pending |
-| APPEAR-02 | — | Pending |
-| APPEAR-03 | — | Pending |
+| SETUP-01 | Phase 1 | Pending |
+| SETUP-02 | Phase 1 | Pending |
+| SETUP-03 | Phase 1 | Pending |
+| SETUP-04 | Phase 1 | Pending |
+| GRID-01 | Phase 3 | Pending |
+| GRID-02 | Phase 3 | Pending |
+| ENTRY-01 | Phase 4 | Pending |
+| ENTRY-02 | Phase 4 | Pending |
+| INTERACT-01 | Phase 5 | Pending |
+| INTERACT-02 | Phase 6 | Pending |
+| INTERACT-03 | Phase 6 | Pending |
+| RELY-01 | Phase 7 | Pending |
+| RELY-02 | Phase 7 | Pending |
+| APPEAR-01 | Phase 7 | Pending |
+| APPEAR-02 | Phase 7 | Pending |
+| APPEAR-03 | Phase 7 | Pending |
 
 **Coverage:**
 - v1 requirements: 16 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 16 ⚠️
+- Mapped to phases: 16
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-05-20*
-*Last updated: 2026-05-20 after initial definition*
+*Last updated: 2026-05-20 after roadmap creation (phase mappings added)*
