@@ -15,3 +15,4 @@ activity-compose = { group = "androidx.activity", name = "activity-compose", ver
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version = "2.3.0" }
