@@ -12,7 +12,7 @@ Seven phases take the project from an empty repository to a polished, Play-Store
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Project Setup** - Gradle/Kotlin DSL, linting, pre-commit hooks, and testing frameworks wired up
+- [x] **Phase 1: Project Setup** - Gradle/Kotlin DSL, linting, pre-commit hooks, and testing frameworks wired up (completed 2026-05-21)
 - [ ] **Phase 2: State Model** - ViewModel, tile data model, and MVI architecture — no UI
 - [ ] **Phase 3: Grid Rendering** - Static Compose grid driven by ViewModel state, including word-length input
 - [ ] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss
@@ -106,7 +106,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Project Setup | 2/3 | In Progress|  |
+| 1. Project Setup | 3/3 | Complete   | 2026-05-21 |
 | 2. State Model | 0/? | Not started | - |
 | 3. Grid Rendering | 0/? | Not started | - |
 | 4. Letter Entry | 0/? | Not started | - |
