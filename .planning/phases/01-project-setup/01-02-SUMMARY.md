@@ -68,7 +68,7 @@ completed: 2026-05-21
 - **Duration:** ~3 min
 - **Started:** 2026-05-21T07:41:53Z
 - **Completed:** 2026-05-21T07:44:39Z
-- **Tasks:** 3 auto-completed; Task 4 = human-verify checkpoint (awaiting human)
+- **Tasks:** 4 (Tasks 1-3 auto, Task 4 human-verify checkpoint — PASSED)
 - **Files modified:** 7
 
 ## Accomplishments
@@ -77,7 +77,7 @@ completed: 2026-05-21
 - detekt 1.23.8 declared in libs.versions.toml; configured to scan only `src/` dirs (not `build/`); Composable FunctionNaming exemption in detekt.yml
 - `./gradlew ktlintCheck detekt` exits 0 on the Plan 01 skeleton (SETUP-02 satisfied)
 - lefthook 2.1.8 installed via npm; `.git/hooks/pre-commit` exists and references lefthook; pre-commit hook confirmed active (ran on Task 3 commit and showed lefthook header)
-- Task 4 (human-verify: deliberate violation blocks commit) awaiting human execution
+- Task 4 (human-verify) PASSED: `git commit` with a deliberate ktlint violation was rejected by the lefthook pre-commit hook — SETUP-03 satisfied
 
 ## Gradle Tasks Registered
 
@@ -100,7 +100,7 @@ Each task was committed atomically:
 1. **Task 1: Add ktlint and detekt to version catalog and root build** - `2ea3516` (chore)
 2. **Task 2: Run ktlintCheck and detekt; fix violations** - `7258860` (fix)
 3. **Task 3: Install lefthook and configure pre-commit hook** - `93b2194` (chore)
-4. **Task 4: Human-verify checkpoint** — awaiting human verification
+4. **Task 4: Human-verify pre-commit hook blocks violation** — PASSED (no commit produced; verified by human, Task 4 was a checkpoint not an auto task)
 
 ## Files Created/Modified
 
@@ -143,18 +143,21 @@ Each task was committed atomically:
 **Total deviations:** 2 auto-fixed (1 blocking version mismatch, 1 expected style violation)
 **Impact on plan:** Both auto-fixes necessary to satisfy the plan's must-haves. No scope creep.
 
-## Human Verification Required (Task 4)
+## Human Verification Result (Task 4)
 
-Task 4 is a `checkpoint:human-verify` gate that proves SETUP-03: the pre-commit hook actually blocks a commit containing a ktlint violation.
+**Result: PASSED**
 
-**Steps for the human verifier:**
-1. Create `app/src/main/kotlin/com/example/xwordhelper/Violation.kt` with a deliberately badly-formatted function
-2. Stage it: `git add`
-3. Attempt `git commit -m "test: deliberate ktlint violation"` — **must fail**
-4. Verify `git log -1` still shows the pre-checkpoint commit
-5. Clean up: `git restore --staged` then `rm Violation.kt`
+Task 4 was a `checkpoint:human-verify` gate proving SETUP-03: the pre-commit hook actually blocks a commit containing a ktlint violation.
 
-**Expected outcome:** Commit exits non-zero; lefthook output shows ktlint or gradlew ktlintCheck. The pre-commit hook was confirmed active during Task 3's commit (lefthook header was printed).
+Steps executed by the human verifier:
+1. Created `app/src/main/kotlin/com/example/xwordhelper/Violation.kt` with deliberately badly-formatted function (`fun  badlyFormatted( ){println("hi")}`)
+2. Staged the file with `git add`
+3. Attempted `git commit -m "test: deliberate ktlint violation"` — **commit was rejected** (non-zero exit)
+4. lefthook ran `./gradlew ktlintCheck` which failed; lefthook blocked the commit
+5. `git log -1` showed the same commit hash as before the attempt (no new commit was created)
+6. Cleaned up: `git restore --staged` + `rm Violation.kt`; working tree was clean after cleanup
+
+SETUP-03 satisfied.
 
 ## Issues Encountered
 
@@ -167,8 +170,8 @@ None introduced in this plan. `MainActivity.kt` stub from Plan 01 is unchanged.
 ## Next Phase Readiness
 
 - SETUP-02: `./gradlew ktlintCheck detekt` exits 0 — satisfied
-- SETUP-03: lefthook pre-commit hook installed; human verification pending (Task 4 checkpoint)
-- Plan 03 (test infrastructure) can proceed once Task 4 is verified
+- SETUP-03: lefthook pre-commit hook installed and verified — `git commit` with a ktlint violation is blocked
+- Plan 03 (test infrastructure) is ready to proceed
 - The `ktlintFormat` style for method chains is now established — new .kts files should follow multi-line chain style
 
 ---

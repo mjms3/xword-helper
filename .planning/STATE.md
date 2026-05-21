@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Checkpoint Task 4 of 01-02-PLAN.md — human-verify: confirm pre-commit hook blocks ktlint violation"
-last_updated: "2026-05-21T07:45:54.548Z"
+stopped_at: Completed 01-02-PLAN.md — Plan 03 (test infrastructure) is next
+last_updated: "2026-05-21T07:50:54.009Z"
 last_activity: 2026-05-21
 progress:
   total_phases: 7
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 01 (project-setup) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-05-21
 
@@ -55,6 +55,7 @@ Progress: [███░░░░░░░] 33%
 
 *Updated after each plan completion*
 | Phase 01-project-setup P02 | 3 | 3 tasks | 7 files |
+| Phase 01-project-setup P02 | 30 | 4 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -67,6 +68,9 @@ Recent decisions affecting current work:
 - Roadmap: Long-press chosen for fix/unfix gesture (not double-tap) to avoid timing conflict with drag threshold
 - [Phase 01-project-setup]: Compose Compiler plugin (org.jetbrains.kotlin.plugin.compose 2.3.0) must be declared explicitly — AGP 9 built-in Kotlin does not auto-wire it for Kotlin 2.0+
 - [Phase 01-project-setup]: org.gradle.java.home set to JetBrains Runtime (JBR in PyCharm) because system only has OpenJDK JRE; other devs may need openjdk-21-jdk or JAVA_HOME
+- [Phase 01-project-setup]: lefthook pinned to 2.1.8 (plan's 1.13.7 does not exist on npm; 2.x is current stable series)
+- [Phase 01-project-setup]: ktlint-gradle 14.2.0 confirmed to create per-source-set tasks on AGP 9 (Pitfall 2 from RESEARCH.md avoided)
+- [Phase 01-project-setup]: detekt source.setFrom() + task exclude pattern prevents scanning build/ generated dirs (Pitfall 3 mitigated)
 - [Phase 01-project-setup]: lefthook pinned to 2.1.8 (plan's 1.13.7 does not exist on npm; 2.x is current stable series)
 - [Phase 01-project-setup]: ktlint-gradle 14.2.0 confirmed to create per-source-set tasks on AGP 9 (Pitfall 2 from RESEARCH.md avoided)
 - [Phase 01-project-setup]: detekt source.setFrom() + task exclude pattern prevents scanning build/ generated dirs (Pitfall 3 mitigated)
@@ -83,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-21T07:45:44.997Z
-Stopped at: Checkpoint Task 4 of 01-02-PLAN.md — human-verify: confirm pre-commit hook blocks ktlint violation
+Last session: 2026-05-21T07:50:54.007Z
+Stopped at: Completed 01-02-PLAN.md — Plan 03 (test infrastructure) is next
 Resume file: None
