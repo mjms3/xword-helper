@@ -51,7 +51,7 @@ key-files:
 key-decisions:
   - "Test source set separation enforced: ViewModel/unit tests in src/test/ (JVM), Compose UI tests in src/androidTest/ (Android runtime) per Pitfall 5 from RESEARCH.md"
   - "ktlintFormat auto-applied at commit: class body blank lines and multiline function signatures must conform to standard rules — plan's exact file content required formatting before commit"
-  - "connectedAndroidTest runtime deferred: no device/emulator attached; ExampleComposeTest.kt compiles but runtime pass deferred to Task 4 human-verify checkpoint"
+  - "connectedAndroidTest passed: 1/1 tests completed, 0 failed on pixel3a_api36 (API 36) emulator — SETUP-04 fully satisfied"
   - "createComposeRule() deprecation warning noted: newer v2 API available; kept original per plan spec for now — migration to v2 can occur in any phase using Compose tests"
 
 patterns-established:
@@ -67,14 +67,14 @@ completed: 2026-05-21
 
 # Phase 1 Plan 03: Test Infrastructure Summary
 
-**JUnit4 + MockK + Turbine + Compose UI test rules wired; one passing JVM unit test in src/test/ and one compiling Compose UI test in src/androidTest/ (runtime verification deferred to device)**
+**JUnit4 + MockK + Turbine + Compose UI test rules wired; one passing JVM unit test and one passing instrumented Compose UI test (1/1 on pixel3a_api36 API 36 emulator) — SETUP-04 fully satisfied**
 
 ## Performance
 
 - **Duration:** ~20 min (continuation agent resumed from rate-limited prior session)
 - **Started:** 2026-05-21 (prior session); resumed 2026-05-21
 - **Completed:** 2026-05-21
-- **Tasks:** 3 of 4 auto-tasks complete; Task 4 is checkpoint:human-verify
+- **Tasks:** 4 of 4 complete (Task 4 human-verify: PASSED)
 - **Files modified:** 4
 
 ## Accomplishments
@@ -89,9 +89,7 @@ completed: 2026-05-21
 1. **Task 1: Add test framework versions and libraries** - `6cfabf2` (chore) — PRIOR SESSION
 2. **Task 2: ExampleViewModelTest** - `f0b465e` (test) — ktlintFormat applied (class body blank line, function signature wrapping)
 3. **Task 3: ExampleComposeTest** - `20951df` (test) — ktlintFormat applied (class body blank line)
-4. **Task 4: connectedAndroidTest checkpoint** - not committed (human-verify gate, no device attached)
-
-**Plan metadata:** (pending — created with SUMMARY commit)
+4. **Task 4: connectedAndroidTest human-verify** - PASSED — 1/1 tests, 0 failed on pixel3a_api36 (API 36)
 
 ## Files Created/Modified
 
@@ -135,34 +133,23 @@ completed: 2026-05-21
 ## Issues Encountered
 
 - **Rate limit mid-execution:** Previous agent hit a rate limit during Task 2; this is a continuation session. Task 1 was already committed; Tasks 2-3 were completed fresh.
-- **createComposeRule() deprecation warning:** Kotlin compiler emits a deprecation warning for the v1 API. This is a warning, not an error — compilation and (expected) runtime both work. Not blocking for Phase 1.
+- **createComposeRule() deprecation warning:** Kotlin compiler emits a deprecation warning for the v1 API. This is a warning, not an error — compilation and runtime both work (confirmed on API 36 emulator). Not blocking for Phase 1; migrate to v2 API in a future phase if desired.
 
-## User Setup Required
+## Task 4 Verification Result
 
-**Task 4 — connectedAndroidTest — requires a connected device or running emulator.**
+**connectedAndroidTest: PASSED**
 
-To complete SETUP-04 fully, attach an Android device or start an AVD and run:
+- Device: pixel3a_api36, API 36 emulator
+- Result: BUILD SUCCESSFUL — 1/1 tests completed, 0 failed
+- SETUP-04 is fully satisfied
 
-```bash
-./gradlew connectedAndroidTest
-```
-
-Expected: EXIT 0, report at `app/build/reports/androidTests/connected/index.html` showing `ExampleComposeTest > placeholderComposeTest` passing.
-
-If no AVD exists:
-```bash
-sdkmanager "system-images;android-36;google_apis;x86_64"
-avdmanager create avd -n pixel3a_api36 -k "system-images;android-36;google_apis;x86_64" --device "pixel_3a"
-emulator -avd pixel3a_api36 &
-adb wait-for-device shell getprop sys.boot_completed   # wait for "1"
-./gradlew connectedAndroidTest
-```
+Note: `createComposeRule()` emits a deprecation warning (v1 vs v2 Compose test API). This is informational only — no action needed in Phase 1.
 
 ## Next Phase Readiness
 
 - JVM unit test layer is fully ready for Phase 2 (state model ViewModel tests)
-- Compose UI test layer compiles and is ready for Phase 3+ once a device is available for runtime verification
-- SETUP-04 is 95% satisfied — only the runtime Compose test run on a device remains
+- Compose UI test layer is fully verified on API 36 — ready for Phase 3+ instrumented tests
+- SETUP-04 is fully satisfied
 - ktlint + detekt gates are clean; pre-commit hook will continue enforcing style on all future test files
 
 ---
