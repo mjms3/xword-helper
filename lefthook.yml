@@ -1,0 +1,6 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: ktlint
+      glob: "*.{kt,kts}"
+      run: ./gradlew ktlintCheck
