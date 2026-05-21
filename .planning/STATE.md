@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-01-PLAN.md (Android project skeleton — ./gradlew build green, APK produced)
-last_updated: "2026-05-21T07:40:35.278Z"
+stopped_at: "Checkpoint Task 4 of 01-02-PLAN.md — human-verify: confirm pre-commit hook blocks ktlint violation"
+last_updated: "2026-05-21T07:45:54.548Z"
 last_activity: 2026-05-21
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
-  percent: 0
+  completed_plans: 2
+  percent: 33
 ---
 
 # Project State
@@ -54,6 +54,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 01-project-setup P01 | 70 min | 3 tasks | 14 files |
 
 *Updated after each plan completion*
+| Phase 01-project-setup P02 | 3 | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -66,6 +67,9 @@ Recent decisions affecting current work:
 - Roadmap: Long-press chosen for fix/unfix gesture (not double-tap) to avoid timing conflict with drag threshold
 - [Phase 01-project-setup]: Compose Compiler plugin (org.jetbrains.kotlin.plugin.compose 2.3.0) must be declared explicitly — AGP 9 built-in Kotlin does not auto-wire it for Kotlin 2.0+
 - [Phase 01-project-setup]: org.gradle.java.home set to JetBrains Runtime (JBR in PyCharm) because system only has OpenJDK JRE; other devs may need openjdk-21-jdk or JAVA_HOME
+- [Phase 01-project-setup]: lefthook pinned to 2.1.8 (plan's 1.13.7 does not exist on npm; 2.x is current stable series)
+- [Phase 01-project-setup]: ktlint-gradle 14.2.0 confirmed to create per-source-set tasks on AGP 9 (Pitfall 2 from RESEARCH.md avoided)
+- [Phase 01-project-setup]: detekt source.setFrom() + task exclude pattern prevents scanning build/ generated dirs (Pitfall 3 mitigated)
 
 ### Pending Todos
 
@@ -79,6 +83,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-21T07:40:35.276Z
-Stopped at: Completed 01-01-PLAN.md (Android project skeleton — ./gradlew build green, APK produced)
+Last session: 2026-05-21T07:45:44.997Z
+Stopped at: Checkpoint Task 4 of 01-02-PLAN.md — human-verify: confirm pre-commit hook blocks ktlint violation
 Resume file: None

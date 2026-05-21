@@ -8,8 +8,8 @@
 ### Project Setup
 
 - [x] **SETUP-01**: Project builds with Gradle Kotlin DSL and Version Catalogs (`libs.versions.toml`) for dependency management
-- [ ] **SETUP-02**: ktlint and detekt are configured and enforced as Gradle tasks (formatting and static analysis)
-- [ ] **SETUP-03**: Pre-commit hooks (lefthook) run ktlint on staged Kotlin files before every commit
+- [x] **SETUP-02**: ktlint and detekt are configured and enforced as Gradle tasks (formatting and static analysis)
+- [x] **SETUP-03**: Pre-commit hooks (lefthook) run ktlint on staged Kotlin files before every commit
 - [ ] **SETUP-04**: Testing frameworks are wired up (JUnit4, MockK, Compose test rules, Turbine for Flow testing) with at least one passing example test per layer
 
 ### Grid Setup
@@ -74,8 +74,8 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | SETUP-01 | Phase 1 | Complete |
-| SETUP-02 | Phase 1 | Pending |
-| SETUP-03 | Phase 1 | Pending |
+| SETUP-02 | Phase 1 | Complete |
+| SETUP-03 | Phase 1 | Complete |
 | SETUP-04 | Phase 1 | Pending |
 | GRID-01 | Phase 3 | Pending |
 | GRID-02 | Phase 3 | Pending |
