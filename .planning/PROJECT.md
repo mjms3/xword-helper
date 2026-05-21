@@ -12,7 +12,10 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] SETUP-01: Buildable Android Kotlin + Jetpack Compose project skeleton (AGP 9.2.0, Gradle 9.4.1, libs.versions.toml) — Validated in Phase 1: project-setup
+- [x] SETUP-02: ktlint + detekt enforced as Gradle tasks with zero violations — Validated in Phase 1: project-setup
+- [x] SETUP-03: lefthook pre-commit hook blocks ktlint violations — Validated in Phase 1: project-setup
+- [x] SETUP-04: JUnit4, MockK, Turbine, Compose UI test rules wired; unit and instrumented tests passing — Validated in Phase 1: project-setup
 
 ### Active
 
@@ -42,13 +45,13 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 - **Platform**: Android (Play Store target) — iOS not ruled out but not in scope for v1
 - **External dependencies**: None in v1 — no dictionary API, no network calls
-- **Framework**: UNDECIDED — see Key Decisions; requires research before Phase 1
+- **Framework**: Native Kotlin + Jetpack Compose (decided after research — see Key Decisions)
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Framework: Native Kotlin/Jetpack Compose vs Flutter vs React Native | Depends on drag-and-drop complexity, gesture handling quality, OCR future support, and cross-platform expansion possibility — cannot decide without research | — Pending |
+| Framework: Native Kotlin/Jetpack Compose vs Flutter vs React Native | Depends on drag-and-drop complexity, gesture handling quality, OCR future support, and cross-platform expansion possibility — cannot decide without research | Native Kotlin + Jetpack Compose (May 2026) |
 
 ## Evolution
 
@@ -68,4 +71,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-20 after initialization*
+*Last updated: 2026-05-21 — Phase 1 (project-setup) complete*
