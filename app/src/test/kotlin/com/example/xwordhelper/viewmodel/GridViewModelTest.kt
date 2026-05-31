@@ -1,0 +1,151 @@
+package com.example.xwordhelper.viewmodel
+
+import app.cash.turbine.test
+import com.example.xwordhelper.intent.GridIntent
+import com.example.xwordhelper.util.MainDispatcherRule
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+@Suppress("MagicNumber")
+class GridViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private lateinit var viewModel: GridViewModel
+
+    @Before
+    fun setUp() {
+        viewModel = GridViewModel()
+    }
+
+    @Test
+    fun setWordLengthsBuildsFlatTileListWithSequentialIds() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(7, 3)))
+            val state = viewModel.uiState.value
+            assertEquals(10, state.tiles.size)
+            assertEquals(listOf(0..6, 7..9).map { it.first to it.last }, state.wordRanges.map { it.first to it.last })
+            assertEquals(listOf(7, 3), state.wordLengths)
+            state.tiles.forEachIndexed { index, tile ->
+                assertEquals(index, tile.id)
+                assertNull(tile.letter)
+                assertFalse(tile.isFixed)
+            }
+        }
+
+    @Test
+    fun setWordLengthsResetsIdsOnRebuild() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5)))
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            val state = viewModel.uiState.value
+            assertEquals(listOf(0, 1, 2), state.tiles.map { it.id })
+        }
+
+    @Test
+    fun typeLetterSetsLetterAtIndex() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'A'))
+            val state = viewModel.uiState.value
+            assertNull(state.tiles[0].letter)
+            assertEquals('A', state.tiles[1].letter)
+            assertNull(state.tiles[2].letter)
+        }
+
+    @Test
+    fun swapTilesExchangesLettersAtIndices() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.TypeLetter(2, 'B'))
+            viewModel.handleIntent(GridIntent.SwapTiles(0, 2))
+            val state = viewModel.uiState.value
+            assertEquals('B', state.tiles[0].letter)
+            assertEquals('A', state.tiles[2].letter)
+        }
+
+    @Test
+    fun swapTilesProducesNewListInstance() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'B'))
+            viewModel.uiState.test {
+                val before = awaitItem().tiles
+                viewModel.handleIntent(GridIntent.SwapTiles(0, 1))
+                val after = awaitItem().tiles
+                assertNotSame(before, after)
+                cancel()
+            }
+        }
+
+    @Test
+    fun swapTilesIsNoOpWhenSourceIsFixed() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(2)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'B'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            val before = viewModel.uiState.value.tiles
+            viewModel.handleIntent(GridIntent.SwapTiles(0, 1))
+            val after = viewModel.uiState.value.tiles
+            assertEquals('A', after[0].letter)
+            assertEquals('B', after[1].letter)
+            assertTrue(after[0].isFixed)
+            assertEquals(before, after)
+        }
+
+    @Test
+    fun swapTilesIsNoOpWhenTargetIsFixed() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(2)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'B'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(1))
+            viewModel.handleIntent(GridIntent.SwapTiles(0, 1))
+            val state = viewModel.uiState.value
+            assertEquals('A', state.tiles[0].letter)
+            assertEquals('B', state.tiles[1].letter)
+            assertTrue(state.tiles[1].isFixed)
+        }
+
+    @Test
+    fun toggleFixedFlipsIsFixedWhenLetterPresent() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(1)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            assertTrue(
+                viewModel.uiState.value.tiles[0]
+                    .isFixed,
+            )
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            assertFalse(
+                viewModel.uiState.value.tiles[0]
+                    .isFixed,
+            )
+        }
+
+    @Test
+    fun toggleFixedIsNoOpOnEmptySlot() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(1)))
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            assertFalse(
+                viewModel.uiState.value.tiles[0]
+                    .isFixed,
+            )
+            assertNull(
+                viewModel.uiState.value.tiles[0]
+                    .letter,
+            )
+        }
+}
