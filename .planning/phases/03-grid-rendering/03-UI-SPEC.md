@@ -1,7 +1,8 @@
 ---
 phase: 3
 slug: grid-rendering
-status: draft
+status: approved
+reviewed_at: 2026-05-31
 design_system: Material 3 (Jetpack Compose)
 preset: none
 created: 2026-05-31
