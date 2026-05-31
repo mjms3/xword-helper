@@ -17,6 +17,13 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - [x] SETUP-03: lefthook pre-commit hook blocks ktlint violations — Validated in Phase 1: project-setup
 - [x] SETUP-04: JUnit4, MockK, Turbine, Compose UI test rules wired; unit and instrumented tests passing — Validated in Phase 1: project-setup
 
+### Validated (Phase 2)
+
+- [x] `GridViewModel` MVI reducers (InitGrid, TypeLetter, SwapTiles, ToggleFixed) are fully unit-tested — Validated in Phase 2: state-model
+- [x] Tile swap produces a new list object (immutability guaranteed by `toMutableList().toList()` pattern) — Validated in Phase 2: state-model
+- [x] Word boundary ranges derived correctly from `wordLengths` input via parameterised tests — Validated in Phase 2: state-model
+- [x] `GridUiState` carries all fields needed to render and gesture without composables reaching outside state — Validated in Phase 2: state-model
+
 ### Active
 
 - [ ] User can specify one or more word lengths (e.g. "7,3") to create a multi-word grid
@@ -71,4 +78,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-21 — Phase 1 (project-setup) complete*
+*Last updated: 2026-05-31 — Phase 2 (state-model) complete*
