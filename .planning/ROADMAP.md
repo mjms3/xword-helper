@@ -13,7 +13,7 @@ Seven phases take the project from an empty repository to a polished, Play-Store
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Project Setup** - Gradle/Kotlin DSL, linting, pre-commit hooks, and testing frameworks wired up (completed 2026-05-21)
-- [ ] **Phase 2: State Model** - ViewModel, tile data model, and MVI architecture — no UI
+- [x] **Phase 2: State Model** - ViewModel, tile data model, and MVI architecture — no UI (completed 2026-05-31)
 - [ ] **Phase 3: Grid Rendering** - Static Compose grid driven by ViewModel state, including word-length input
 - [ ] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss
 - [ ] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics
@@ -42,10 +42,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Swapping two tiles always produces a new list object (no mutate-in-place), confirmed by a dedicated test
   3. Word boundary ranges are derived correctly from any `wordLengths` input, confirmed by parameterised tests
   4. `GridUiState` carries all fields needed to render and gesture without any composable reaching outside the state object
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 02-01-PLAN.md — Wave 0 test scaffold: lifecycle-viewmodel-ktx dependency, MainDispatcherRule, failing GridViewModelTest + WordRangesTest stubs (RED)
-- [ ] 02-02-PLAN.md — Implement Tile, GridUiState, GridIntent, GridViewModel reducers to turn tests GREEN
+- [x] 02-02-PLAN.md — Implement Tile, GridUiState, GridIntent, GridViewModel reducers to turn tests GREEN
 
 ### Phase 3: Grid Rendering
 **Goal**: Users can enter word lengths and see a correctly structured, visually complete tile grid
@@ -110,7 +110,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Project Setup | 3/3 | Complete   | 2026-05-21 |
-| 2. State Model | 1/2 | In Progress|  |
+| 2. State Model | 2/2 | Complete   | 2026-05-31 |
 | 3. Grid Rendering | 0/? | Not started | - |
 | 4. Letter Entry | 0/? | Not started | - |
 | 5. Drag and Drop | 0/? | Not started | - |
