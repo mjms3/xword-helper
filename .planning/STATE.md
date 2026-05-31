@@ -5,7 +5,7 @@ milestone_name: milestone
 status: verifying
 stopped_at: Completed 02-02-PLAN.md
 last_updated: "2026-05-31T07:48:41.852Z"
-last_activity: 2026-05-21
+last_activity: 2026-05-31
 progress:
   total_phases: 7
   completed_phases: 2
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 01 — project-setup
+**Current focus:** Phase 02 — state-model
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-05-21
+Phase: 02 (state-model) — EXECUTING
+Plan: 2 of 2
+Status: Plan 01 complete; ready for Plan 02
+Last activity: 2026-05-31 -- Phase 02 Plan 01 complete (TDD RED scaffold)
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 40%
 
 ## Performance Metrics
 
@@ -57,7 +57,8 @@ Progress: [███░░░░░░░] 33%
 | Phase 01-project-setup P02 | 3 | 3 tasks | 7 files |
 | Phase 01-project-setup P02 | 30 | 4 tasks | 8 files |
 | Phase 01-project-setup P03 | 20 | 3 tasks | 4 files |
-| Phase 02 P02 | 5 | 2 tasks | 4 files |
+| Phase 02-state-model P01 | 4 | 3 tasks | 5 files |
+| Phase 02-state-model P02 | 5 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -79,7 +80,10 @@ Recent decisions affecting current work:
 - [Phase 01-project-setup]: Test source set separation enforced: ViewModel/unit tests in src/test/ (JVM), Compose UI tests in src/androidTest/ (Android runtime) per Pitfall 5
 - [Phase 01-project-setup]: ktlintFormat auto-applied at commit: plan's exact file content had style violations; formatter resolves them before pre-commit hook runs
 - [Phase 01-project-setup]: connectedAndroidTest runtime deferred: no device/emulator attached; ExampleComposeTest.kt compiles; runtime pass deferred to Task 4 human-verify
-- [Phase 02]: detekt ReturnCount (limit 2): combined guard conditions in handleSwapTiles into single swapBlocked boolean; handleToggleFixed used getOrNull to merge OOB + null checks
+- [Phase 02-state-model P01]: lifecycle-viewmodel-ktx 2.10.0 added as implementation dependency (not testImplementation) — ViewModel base class needed in production code
+- [Phase 02-state-model P01]: UnconfinedTestDispatcher chosen over StandardTestDispatcher for synchronous reducers — no advanceUntilIdle() needed
+- [Phase 02-state-model P01]: @Suppress(MagicNumber) at test class level acceptable for test fixture integers per RESEARCH.md Pitfall 4
+- [Phase 02-state-model P02]: detekt ReturnCount (limit 2): combined guard conditions in handleSwapTiles into single swapBlocked boolean; handleToggleFixed used getOrNull to merge OOB + null checks
 
 ### Pending Todos
 
