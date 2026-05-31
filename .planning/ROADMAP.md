@@ -42,9 +42,9 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Swapping two tiles always produces a new list object (no mutate-in-place), confirmed by a dedicated test
   3. Word boundary ranges are derived correctly from any `wordLengths` input, confirmed by parameterised tests
   4. `GridUiState` carries all fields needed to render and gesture without any composable reaching outside the state object
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
-- [ ] 02-01-PLAN.md — Wave 0 test scaffold: lifecycle-viewmodel-ktx dependency, MainDispatcherRule, failing GridViewModelTest + WordRangesTest stubs (RED)
+- [x] 02-01-PLAN.md — Wave 0 test scaffold: lifecycle-viewmodel-ktx dependency, MainDispatcherRule, failing GridViewModelTest + WordRangesTest stubs (RED)
 - [ ] 02-02-PLAN.md — Implement Tile, GridUiState, GridIntent, GridViewModel reducers to turn tests GREEN
 
 ### Phase 3: Grid Rendering
@@ -110,7 +110,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Project Setup | 3/3 | Complete   | 2026-05-21 |
-| 2. State Model | 0/2 | Not started | - |
+| 2. State Model | 1/2 | In Progress|  |
 | 3. Grid Rendering | 0/? | Not started | - |
 | 4. Letter Entry | 0/? | Not started | - |
 | 5. Drag and Drop | 0/? | Not started | - |
