@@ -1,0 +1,110 @@
+package com.example.xwordhelper.viewmodel
+
+import androidx.lifecycle.ViewModel
+import com.example.xwordhelper.intent.GridIntent
+import com.example.xwordhelper.model.GridUiState
+import com.example.xwordhelper.model.Tile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class GridViewModel : ViewModel() {
+    private val mutableUiState = MutableStateFlow(GridUiState())
+    val uiState: StateFlow<GridUiState> = mutableUiState.asStateFlow()
+
+    fun handleIntent(intent: GridIntent) {
+        mutableUiState.value = reduce(mutableUiState.value, intent)
+    }
+
+    private fun reduce(
+        state: GridUiState,
+        intent: GridIntent,
+    ): GridUiState =
+        when (intent) {
+            is GridIntent.SetWordLengths -> handleSetWordLengths(intent.lengths)
+            is GridIntent.TypeLetter -> handleTypeLetter(state, intent.index, intent.char)
+            is GridIntent.SwapTiles -> handleSwapTiles(state, intent.fromIndex, intent.toIndex)
+            is GridIntent.ToggleFixed -> handleToggleFixed(state, intent.index)
+        }
+
+    private fun handleSetWordLengths(lengths: List<Int>): GridUiState {
+        val ranges = computeWordRanges(lengths)
+        val tiles =
+            lengths.flatMapIndexed { wordIndex, length ->
+                val rangeStart = ranges[wordIndex].first
+                List(length) { slotIndex ->
+                    Tile(
+                        id = rangeStart + slotIndex,
+                        letter = null,
+                        isFixed = false,
+                    )
+                }
+            }
+        return GridUiState(
+            tiles = tiles,
+            wordRanges = ranges,
+            wordLengths = lengths,
+        )
+    }
+
+    private fun handleTypeLetter(
+        state: GridUiState,
+        index: Int,
+        char: Char,
+    ): GridUiState {
+        if (index !in state.tiles.indices) return state
+        val updatedTiles =
+            state.tiles
+                .toMutableList()
+                .also {
+                    it[index] = it[index].copy(letter = char)
+                }.toList()
+        return state.copy(tiles = updatedTiles)
+    }
+
+    private fun handleSwapTiles(
+        state: GridUiState,
+        fromIndex: Int,
+        toIndex: Int,
+    ): GridUiState {
+        val swapBlocked =
+            fromIndex == toIndex ||
+                fromIndex !in state.tiles.indices ||
+                toIndex !in state.tiles.indices ||
+                state.tiles[fromIndex].isFixed ||
+                state.tiles[toIndex].isFixed
+        if (swapBlocked) return state
+        val source = state.tiles[fromIndex]
+        val target = state.tiles[toIndex]
+        val newTiles =
+            state.tiles
+                .toMutableList()
+                .also {
+                    it[fromIndex] = target
+                    it[toIndex] = source
+                }.toList()
+        return state.copy(tiles = newTiles)
+    }
+
+    private fun handleToggleFixed(
+        state: GridUiState,
+        index: Int,
+    ): GridUiState {
+        val target = state.tiles.getOrNull(index)
+        if (target?.letter == null) return state
+        val updatedTiles =
+            state.tiles
+                .toMutableList()
+                .also {
+                    it[index] = target.copy(isFixed = !target.isFixed)
+                }.toList()
+        return state.copy(tiles = updatedTiles)
+    }
+
+    private fun computeWordRanges(lengths: List<Int>): List<IntRange> {
+        var offset = 0
+        return lengths.map { length ->
+            (offset until offset + length).also { offset += length }
+        }
+    }
+}
