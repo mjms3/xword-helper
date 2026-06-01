@@ -55,7 +55,11 @@ Plans:
   1. Typing "7,3" in the length input and confirming produces two rows of tiles: seven tiles then three tiles, with a visible gap between the groups
   2. Each tile displays its letter (or is blank for empty slots), and fixed tiles appear light green
   3. Changing the word-length input rebuilds the grid immediately with the new shape
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 03-01-PLAN.md — Wave 0 RED: add lifecycle Compose deps, FixedTileGreen color, failing ParseWordLengthsTest (10 tests) + GridScreenTest (6 tests)
+- [ ] 03-02-PLAN.md — GREEN leaf composables: parseWordLengths, TileCard, WordLengthInput
+- [ ] 03-03-PLAN.md — GREEN integration: GridScreen + MainActivity wiring + human-verify checkpoint
 **UI hint**: yes
 
 ### Phase 4: Letter Entry
