@@ -14,8 +14,8 @@
 
 ### Grid Setup
 
-- [ ] **GRID-01**: User can specify one or more word lengths (e.g. "7,3") to configure a multi-word grid
-- [ ] **GRID-02**: Grid renders a row of empty letter tiles for each specified word length, with a visible gap between words
+- [x] **GRID-01**: User can specify one or more word lengths (e.g. "7,3") to configure a multi-word grid
+- [x] **GRID-02**: Grid renders a row of empty letter tiles for each specified word length, with a visible gap between words
 
 ### Letter Entry
 
@@ -77,8 +77,8 @@
 | SETUP-02 | Phase 1 | Complete |
 | SETUP-03 | Phase 1 | Complete |
 | SETUP-04 | Phase 1 | Complete |
-| GRID-01 | Phase 3 | Pending |
-| GRID-02 | Phase 3 | Pending |
+| GRID-01 | Phase 3 | Complete |
+| GRID-02 | Phase 3 | Complete |
 | ENTRY-01 | Phase 4 | Pending |
 | ENTRY-02 | Phase 4 | Pending |
 | INTERACT-01 | Phase 5 | Pending |

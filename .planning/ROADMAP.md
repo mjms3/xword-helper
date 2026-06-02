@@ -55,9 +55,9 @@ Plans:
   1. Typing "7,3" in the length input and confirming produces two rows of tiles: seven tiles then three tiles, with a visible gap between the groups
   2. Each tile displays its letter (or is blank for empty slots), and fixed tiles appear light green
   3. Changing the word-length input rebuilds the grid immediately with the new shape
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 Plans:
-- [ ] 03-01-PLAN.md — Wave 0 RED: add lifecycle Compose deps, FixedTileGreen color, failing ParseWordLengthsTest (10 tests) + GridScreenTest (6 tests)
+- [x] 03-01-PLAN.md — Wave 0 RED: add lifecycle Compose deps, FixedTileGreen color, failing ParseWordLengthsTest (10 tests) + GridScreenTest (6 tests)
 - [ ] 03-02-PLAN.md — GREEN leaf composables: parseWordLengths, TileCard, WordLengthInput
 - [ ] 03-03-PLAN.md — GREEN integration: GridScreen + MainActivity wiring + human-verify checkpoint
 **UI hint**: yes
@@ -115,7 +115,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 |-------|----------------|--------|-----------|
 | 1. Project Setup | 3/3 | Complete   | 2026-05-21 |
 | 2. State Model | 2/2 | Complete   | 2026-05-31 |
-| 3. Grid Rendering | 0/? | Not started | - |
+| 3. Grid Rendering | 1/3 | In Progress|  |
 | 4. Letter Entry | 0/? | Not started | - |
 | 5. Drag and Drop | 0/? | Not started | - |
 | 6. Fix / Unfix | 0/? | Not started | - |
