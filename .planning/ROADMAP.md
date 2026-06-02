@@ -58,7 +58,7 @@ Plans:
 **Plans:** 1/3 plans executed
 Plans:
 - [x] 03-01-PLAN.md — Wave 0 RED: add lifecycle Compose deps, FixedTileGreen color, failing ParseWordLengthsTest (10 tests) + GridScreenTest (6 tests)
-- [ ] 03-02-PLAN.md — GREEN leaf composables: parseWordLengths, TileCard, WordLengthInput
+- [x] 03-02-PLAN.md — GREEN leaf composables: parseWordLengths, TileCard, WordLengthInput
 - [ ] 03-03-PLAN.md — GREEN integration: GridScreen + MainActivity wiring + human-verify checkpoint
 **UI hint**: yes
 
