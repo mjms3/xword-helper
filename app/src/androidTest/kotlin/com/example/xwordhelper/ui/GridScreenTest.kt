@@ -1,0 +1,133 @@
+@file:Suppress("MagicNumber")
+
+package com.example.xwordhelper.ui
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import com.example.xwordhelper.model.GridUiState
+import com.example.xwordhelper.model.Tile
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class GridScreenTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun rendersOneTilePerSlotForGivenWordLengths() {
+        val tiles =
+            (0 until 10).map { Tile(id = it, letter = null, isFixed = false) }
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState =
+                    GridUiState(
+                        tiles = tiles,
+                        wordRanges = listOf(0 until 7, 7 until 10),
+                        wordLengths = listOf(7, 3),
+                    ),
+                onWordLengthsSubmitted = {},
+            )
+        }
+        composeTestRule.onAllNodesWithTag("tile").assertCountEquals(10)
+    }
+
+    @Test
+    fun rendersZeroTilesWhenStateIsEmpty() {
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState = GridUiState(),
+                onWordLengthsSubmitted = {},
+            )
+        }
+        composeTestRule.onAllNodesWithTag("tile").assertCountEquals(0)
+    }
+
+    @Test
+    fun fixedTilesAreMarkedWithFixedContentDescription() {
+        val tiles =
+            listOf(
+                Tile(id = 0, letter = 'A', isFixed = true),
+                Tile(id = 1, letter = 'B', isFixed = false),
+                Tile(id = 2, letter = 'C', isFixed = true),
+            )
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState =
+                    GridUiState(
+                        tiles = tiles,
+                        wordRanges = listOf(0 until 3),
+                        wordLengths = listOf(3),
+                    ),
+                onWordLengthsSubmitted = {},
+            )
+        }
+        composeTestRule.onAllNodesWithContentDescription("fixed").assertCountEquals(2)
+        composeTestRule.onAllNodesWithContentDescription("unfixed").assertCountEquals(1)
+    }
+
+    @Test
+    fun rendersLetterTextForFilledTiles() {
+        val tiles =
+            listOf(
+                Tile(id = 0, letter = 'A', isFixed = false),
+                Tile(id = 1, letter = 'B', isFixed = false),
+                Tile(id = 2, letter = null, isFixed = false),
+            )
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState =
+                    GridUiState(
+                        tiles = tiles,
+                        wordRanges = listOf(0 until 3),
+                        wordLengths = listOf(3),
+                    ),
+                onWordLengthsSubmitted = {},
+            )
+        }
+        composeTestRule.onNodeWithText("A").assertExists()
+        composeTestRule.onNodeWithText("B").assertExists()
+    }
+
+    @Test
+    fun imeDoneOnInputDispatchesSubmittedRawText() {
+        var submitted: String? = null
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState = GridUiState(),
+                onWordLengthsSubmitted = { submitted = it },
+            )
+        }
+        composeTestRule.onNodeWithTag("word_length_input").performTextInput("7,3")
+        composeTestRule.onNodeWithTag("word_length_input").performImeAction()
+        assertEquals("7,3", submitted)
+    }
+
+    @Test
+    fun individualTileTagsUseTileIdSuffix() {
+        val tiles =
+            listOf(
+                Tile(id = 0, letter = null, isFixed = false),
+                Tile(id = 1, letter = null, isFixed = false),
+            )
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState =
+                    GridUiState(
+                        tiles = tiles,
+                        wordRanges = listOf(0 until 2),
+                        wordLengths = listOf(2),
+                    ),
+                onWordLengthsSubmitted = {},
+            )
+        }
+        composeTestRule.onNodeWithTag("tile_0").assertExists()
+        composeTestRule.onNodeWithTag("tile_1").assertExists()
+    }
+}
