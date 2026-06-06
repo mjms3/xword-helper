@@ -29,8 +29,8 @@ private val SCREEN_VERTICAL_PADDING = 32.dp
 private val INPUT_BELOW_SPACING = 24.dp
 private val WORD_ROW_SPACING = 24.dp
 private val TILE_HORIZONTAL_GAP = 4.dp
-private val TILE_MIN_SIZE = 48.dp
-private val TILE_MAX_SIZE = 72.dp
+private val TILE_MIN_SIZE = 24.dp
+private val TILE_MAX_SIZE = 56.dp
 
 @Composable
 fun GridScreen(viewModel: GridViewModel = viewModel()) {
@@ -76,7 +76,7 @@ private fun TileGrid(uiState: GridUiState) {
     if (uiState.wordRanges.isEmpty()) return
     BoxWithConstraints {
         val longestWord = uiState.wordLengths.maxOrNull() ?: 1
-        val rawTileSize = maxWidth / longestWord
+        val rawTileSize = (maxWidth - TILE_HORIZONTAL_GAP * (longestWord - 1)) / longestWord
         val tileSizeDp = rawTileSize.coerceIn(TILE_MIN_SIZE, TILE_MAX_SIZE)
         Column {
             uiState.wordRanges.forEachIndexed { wordIndex, range ->
