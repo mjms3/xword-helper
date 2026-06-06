@@ -97,7 +97,7 @@ None yet.
 ### Blockers/Concerns
 
 - Phase 5 (Drag and Drop): `compose-dnd` 0.5.0 fitness for free-form swap grid is unvalidated — spike required before committing; fallback is raw `Modifier.pointerInput`
-- Phase 3 (Grid Rendering): Minimum tile size on a small-screen device (360dp, 10+ letters) has not been validated on physical hardware — check before locking tile dimensions
+- Phase 3 (Grid Rendering): Tile sizing fixed (quick task 260606-egy): gap-aware formula, 24dp min, 56dp max — validated on physical device 2026-06-06
 - Phase 01-01: org.gradle.java.home is machine-specific path (JBR in PyCharm) — other devs may need openjdk-21-jdk or their own JDK path
 
 ## Session Continuity
@@ -105,3 +105,9 @@ None yet.
 Last session: 2026-06-02T07:35:49.002Z
 Stopped at: Completed 03-02-PLAN.md
 Resume file: None
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260606-egy | Fix tile sizing in GridScreen.kt: gap-aware formula, 56dp max, 24dp min | 2026-06-06 | e42328f | [260606-egy-fix-tile-sizing-in-gridscreen-kt-subtrac](.planning/quick/260606-egy-fix-tile-sizing-in-gridscreen-kt-subtrac/) |
