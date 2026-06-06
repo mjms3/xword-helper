@@ -92,7 +92,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+- **Max word length cap (Phase 7):** 24dp minimum tile size imposes an effective max of ~11 letters per word on this device (328dp usable / 28dp per tile+gap ≈ 11). Address in Phase 7 Polish — options: lower min further, scrollable row, or dynamic two-row wrap.
 
 ### Blockers/Concerns
 
