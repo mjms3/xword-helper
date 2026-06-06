@@ -111,3 +111,4 @@ Resume file: None
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260606-egy | Fix tile sizing in GridScreen.kt: gap-aware formula, 56dp max, 24dp min | 2026-06-06 | e42328f | [260606-egy-fix-tile-sizing-in-gridscreen-kt-subtrac](.planning/quick/260606-egy-fix-tile-sizing-in-gridscreen-kt-subtrac/) |
+| 260606-en8 | Center tile rows horizontally in TileGrid (fillMaxWidth + CenterHorizontally on Column) | 2026-06-06 | f56f4a0 | [260606-en8-center-tile-rows-horizontally-in-tilegri](.planning/quick/260606-en8-center-tile-rows-horizontally-in-tilegri/) |
