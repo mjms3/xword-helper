@@ -177,3 +177,16 @@ Commits verified:
 - `914f142` — FOUND (feat(04-03): add isActive highlight and onClick to TileCard)
 - `41de6d8` — FOUND (feat(04-03): create TileGridInput hidden BasicTextField composable)
 - `bf6cf2a` — FOUND (feat(04-03): wire TileGridInput, cursor highlight, and tap-to-cursor into GridScreen)
+
+## Bug Fixes (second human checkpoint)
+
+| Bug | Root Cause | Fix |
+|-----|-----------|-----|
+| Backspace fires only once | `inputBuffer` as `String` resets cursor to position 0; subsequent presses have nothing before cursor | Switched to `TextFieldValue` with explicit `TextRange(SENTINEL.length)` — cursor always at end |
+| Outside tap doesn't dismiss keyboard | Root `Box` had no click handler; background taps went unhandled | Added `pointerInput(detectTapGestures)` on root Box calling `keyboardController?.hide()` + `focusManager.clearFocus()` (used `pointerInput` over `clickable` to avoid `MergeDescendants` semantics side-effect that broke existing tile-tag tests) |
+
+Regression tests added: `TileGridInputTest.kt` (+1 test: consecutive backspace events both dispatch), `GridScreenTest.kt` (+1 test: backgroundTapDoesNotTriggerTileTapCallback).
+
+Fix commits:
+- `480f9e4` fix(04-03): use TextFieldValue to pin sentinel cursor at end — fixes repeated backspace
+- `a4bc6de` fix(04-03): tap outside tiles dismisses keyboard and clears focus
