@@ -17,13 +17,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.xwordhelper.model.Tile
 
-private const val SENTINEL = "a"
+private const val SENTINEL = "0"
 
-private data class TileInputContext(
+internal data class TileInputContext(
     val tiles: List<Tile>,
     val cursorIndex: Int,
     val keyboardController: SoftwareKeyboardController?,
@@ -68,13 +69,14 @@ fun TileGridInput(
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.None,
                 autoCorrectEnabled = false,
+                capitalization = KeyboardCapitalization.None,
             ),
         decorationBox = { },
     )
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-private fun handleBufferChange(
+internal fun handleBufferChange(
     previous: String,
     next: String,
     context: TileInputContext,
