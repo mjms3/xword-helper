@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-letter-entry/04-01-PLAN.md
-last_updated: "2026-06-07T15:11:25.620Z"
+stopped_at: Completed 04-letter-entry/04-02-PLAN.md
+last_updated: "2026-06-07T15:15:43.463Z"
 last_activity: 2026-06-07
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
   percent: 40
 ---
 
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 04 (letter-entry) — EXECUTING
-Plan: 1 of 3 complete
-Status: Wave 0 complete — ready for Wave 1
+Plan: 2 of 3 complete
+Status: Ready to execute
 Last activity: 2026-06-07
 
 Progress: [████░░░░░░] 40%
@@ -62,6 +62,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03-grid-rendering P01 | 3 | 3 tasks | 5 files |
 | Phase 03-grid-rendering P02 | 3 | 3 tasks | 3 files |
 | Phase 04-letter-entry P01 | 3 | 3 tasks | 5 files |
+| Phase 04-letter-entry P02 | 2 | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,9 @@ Recent decisions affecting current work:
 - [Phase 03-grid-rendering]: File-level private const val renamed to SCREAMING_SNAKE_CASE per ktlint property-naming rule — applies to all composable files in this package
 - [Phase 04-letter-entry]: data object Backspace used (not bare object) for detekt/ktlint compliance and readable toString
 - [Phase 04-letter-entry]: Wave 0 TDD RED: stub reducers return state verbatim — 3 of 5 unit tests fail RED; 2 pass against stubs because no-op/default-value invariants are trivially satisfied
+- [Phase 04-letter-entry]: handleMoveCursor uses single if/else expression body — no early returns — keeping ReturnCount at 1 (detekt max 2)
+- [Phase 04-letter-entry]: handleBackspace uses getOrNull ?: return guard + return when pattern — exactly 2 returns, within detekt ReturnCount limit
+- [Phase 04-letter-entry]: cursorIndex = 0 set explicitly in handleSetWordLengths return to document Pitfall-5 reset invariant
 
 ### Pending Todos
 
@@ -105,8 +109,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-07T15:11:25.618Z
-Stopped at: Completed 04-letter-entry/04-01-PLAN.md
+Last session: 2026-06-07T15:15:43.461Z
+Stopped at: Completed 04-letter-entry/04-02-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed
