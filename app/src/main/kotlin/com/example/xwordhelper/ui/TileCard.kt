@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -46,39 +45,40 @@ fun TileCard(
         if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     val borderWidth = if (isActive) CURSOR_BORDER_WIDTH else TILE_BORDER_WIDTH
 
-    // Wrapper gives active_tile its own semantic node without sharing testTag("tile")
-    Box(modifier = if (isActive) Modifier.testTag(ACTIVE_TILE_MARKER) else Modifier) {
+    Box(
+        modifier =
+            modifier
+                .size(size)
+                .testTag("tile")
+                .semantics { contentDescription = marker }
+                .background(color = backgroundColor, shape = TILE_CORNER_RADIUS)
+                .border(width = borderWidth, color = borderColor, shape = TILE_CORNER_RADIUS),
+    ) {
+        // Zero-size sibling node carries active_tile tag — avoids sharing testTag with "tile"
+        // on the same Box (only one testTag survives per semantic node).
+        if (isActive) {
+            Box(modifier = Modifier.testTag(ACTIVE_TILE_MARKER))
+        }
+        // Explicit size(size) covers the full tile so performClick() hits the correct area.
+        // clickable is here (not on the outer Box) so mergeDescendants=true from clickable
+        // does not swallow the outer "tile" testTag.
         Box(
             modifier =
-                modifier
+                Modifier
                     .size(size)
-                    .testTag("tile")
-                    .semantics { contentDescription = marker }
-                    .background(color = backgroundColor, shape = TILE_CORNER_RADIUS)
-                    .border(width = borderWidth, color = borderColor, shape = TILE_CORNER_RADIUS),
+                    .testTag("tile_${tile.id}")
+                    .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
         ) {
-            // Inner Box fills the tile, carries tile_N tag, and handles clicks.
-            // fillMaxSize ensures performClick() in tests hits the full tile area.
-            // clickable is on this inner Box (not the outer) so mergeDescendants=true
-            // does not swallow the outer "tile" testTag.
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .testTag("tile_${tile.id}")
-                        .clickable(onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = tile.letter?.toString() ?: "",
-                    style =
-                        MaterialTheme.typography.titleLarge.copy(
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            Text(
+                text = tile.letter?.toString() ?: "",
+                style =
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }
