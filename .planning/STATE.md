@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5 context gathered
-last_updated: "2026-06-07T19:59:18.363Z"
+stopped_at: Completed 05-01-PLAN.md tasks 1-2; paused at Task 3 checkpoint (human spike for compose-dnd)
+last_updated: "2026-06-07T20:27:27.660Z"
 last_activity: 2026-06-07
 progress:
   total_phases: 7
   completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 13
+  completed_plans: 12
   percent: 40
 ---
 
@@ -21,12 +21,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 04 — letter-entry
+**Current focus:** Phase 05 — drag-and-drop
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
+Phase: 05 (drag-and-drop) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
 Last activity: 2026-06-07
 
@@ -64,6 +64,7 @@ Progress: [████░░░░░░] 40%
 | Phase 04-letter-entry P01 | 3 | 3 tasks | 5 files |
 | Phase 04-letter-entry P02 | 2 | 2 tasks | 1 files |
 | Phase 04-letter-entry P03 | 60 | 3 tasks | 3 files |
+| Phase 05-drag-and-drop P01 | 4 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,8 @@ Recent decisions affecting current work:
 - [Phase 04-letter-entry]: cursorIndex = 0 set explicitly in handleSetWordLengths return to document Pitfall-5 reset invariant
 - [Phase 04-letter-entry]: tileInput slot parameter on GridScreenContent: allows tests to bypass real keyboard; zero-size sibling Box for active_tile testTag avoids competing tag and measurement crash
 - [Phase 04-letter-entry]: TileInputContext data class groups 6 callback params for handleBufferChange to avoid detekt LongParameterList; autoCorrectEnabled=false used (not deprecated autoCorrect) per BOM 2026.04.01
+- [Phase 05-drag-and-drop]: compose-dnd pinned to 0.4.0 (latest on Maven Central — 0.5.0 not yet released); minSdk bumped 23->24 for compose-dnd-android manifest requirement
+- [Phase 05-drag-and-drop]: resolveSwap() pure helper isolates swap-dispatch logic from gesture stream for pure JUnit testability (plan 02 implements it in GridScreen.kt)
 
 ### Pending Todos
 
@@ -112,9 +115,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-07T19:59:18.361Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-drag-and-drop/05-CONTEXT.md
+Last session: 2026-06-07T20:27:27.658Z
+Stopped at: Completed 05-01-PLAN.md tasks 1-2; paused at Task 3 checkpoint (human spike for compose-dnd)
+Resume file: None
 
 ### Quick Tasks Completed
 
