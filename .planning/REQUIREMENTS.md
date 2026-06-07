@@ -19,7 +19,7 @@
 
 ### Letter Entry
 
-- [ ] **ENTRY-01**: User can type a string of letters that fills tile slots left-to-right with the cursor auto-advancing after each character
+- [x] **ENTRY-01**: User can type a string of letters that fills tile slots left-to-right with the cursor auto-advancing after each character
 - [ ] **ENTRY-02**: Virtual keyboard auto-dismisses after the last tile slot is filled
 
 ### Tile Interaction
@@ -79,7 +79,7 @@
 | SETUP-04 | Phase 1 | Complete |
 | GRID-01 | Phase 3 | Complete |
 | GRID-02 | Phase 3 | Complete |
-| ENTRY-01 | Phase 4 | Pending |
+| ENTRY-01 | Phase 4 | Complete |
 | ENTRY-02 | Phase 4 | Pending |
 | INTERACT-01 | Phase 5 | Pending |
 | INTERACT-02 | Phase 6 | Pending |

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import com.example.xwordhelper.model.GridUiState
@@ -129,5 +130,47 @@ class GridScreenTest {
         }
         composeTestRule.onNodeWithTag("tile_0").assertExists()
         composeTestRule.onNodeWithTag("tile_1").assertExists()
+    }
+
+    @Test
+    fun activeTileCarriesActiveTileTag() {
+        val tiles =
+            (0 until 3).map { Tile(id = it, letter = null, isFixed = false) }
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState =
+                    GridUiState(
+                        tiles = tiles,
+                        wordRanges = listOf(0 until 3),
+                        wordLengths = listOf(3),
+                        cursorIndex = 1,
+                    ),
+                onWordLengthsSubmitted = {},
+                onTileTap = {},
+            )
+        }
+        composeTestRule.onAllNodesWithTag("active_tile").assertCountEquals(1)
+    }
+
+    @Test
+    fun tappingTileInvokesOnTileTapWithFlatIndex() {
+        var tapped: Int? = null
+        val tiles =
+            (0 until 3).map { Tile(id = it, letter = null, isFixed = false) }
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState =
+                    GridUiState(
+                        tiles = tiles,
+                        wordRanges = listOf(0 until 3),
+                        wordLengths = listOf(3),
+                        cursorIndex = 0,
+                    ),
+                onWordLengthsSubmitted = {},
+                onTileTap = { tapped = it },
+            )
+        }
+        composeTestRule.onNodeWithTag("tile_2").performClick()
+        assertEquals(2, tapped)
     }
 }

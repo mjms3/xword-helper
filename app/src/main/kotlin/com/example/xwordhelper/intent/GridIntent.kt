@@ -18,4 +18,10 @@ sealed class GridIntent {
     data class ToggleFixed(
         val index: Int,
     ) : GridIntent()
+
+    data class MoveCursor(
+        val index: Int,
+    ) : GridIntent()
+
+    data object Backspace : GridIntent()
 }

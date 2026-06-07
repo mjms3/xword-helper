@@ -4,4 +4,5 @@ data class GridUiState(
     val tiles: List<Tile> = emptyList(),
     val wordRanges: List<IntRange> = emptyList(),
     val wordLengths: List<Int> = emptyList(),
+    val cursorIndex: Int = 0,
 )

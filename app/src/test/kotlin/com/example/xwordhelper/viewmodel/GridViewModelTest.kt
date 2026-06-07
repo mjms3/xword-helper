@@ -148,4 +148,56 @@ class GridViewModelTest {
                     .letter,
             )
         }
+
+    @Test
+    fun moveCursorSetsCursorIndex() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5)))
+            viewModel.handleIntent(GridIntent.MoveCursor(3))
+            assertEquals(3, viewModel.uiState.value.cursorIndex)
+        }
+
+    @Test
+    fun backspaceClearsLetterAtCursorAndKeepsCursor() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.MoveCursor(1))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'A'))
+            viewModel.handleIntent(GridIntent.Backspace)
+            val state = viewModel.uiState.value
+            assertNull(state.tiles[1].letter)
+            assertEquals(1, state.cursorIndex)
+        }
+
+    @Test
+    fun backspaceOnEmptyTileRetreatsCursorAndClearsPrevious() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.MoveCursor(1))
+            viewModel.handleIntent(GridIntent.Backspace)
+            val state = viewModel.uiState.value
+            assertNull(state.tiles[0].letter)
+            assertEquals(0, state.cursorIndex)
+        }
+
+    @Test
+    fun backspaceAtIndexZeroWithEmptyTileIsNoOp() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            val before = viewModel.uiState.value
+            viewModel.handleIntent(GridIntent.Backspace)
+            val after = viewModel.uiState.value
+            assertEquals(0, after.cursorIndex)
+            assertEquals(before.tiles, after.tiles)
+        }
+
+    @Test
+    fun setWordLengthsResetsCursorIndexToZero() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5)))
+            viewModel.handleIntent(GridIntent.MoveCursor(4))
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            assertEquals(0, viewModel.uiState.value.cursorIndex)
+        }
 }
