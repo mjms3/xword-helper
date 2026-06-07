@@ -14,6 +14,7 @@ turbine = "1.2.1"
 coroutinesTest = "1.10.1"
 androidxTestJunit = "1.2.1"
 robolectric = "4.16.1"
+composeDnd = "0.4.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -32,6 +33,7 @@ androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref
 compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+compose-dnd = { group = "com.mohamedrejeb.dnd", name = "compose-dnd", version.ref = "composeDnd" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
