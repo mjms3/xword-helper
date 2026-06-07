@@ -149,6 +149,23 @@ None — all intent dispatches are wired to real ViewModel reducers. Tile render
 *Phase: 04-letter-entry*
 *Completed: 2026-06-07*
 
+## Bug Fixes (human checkpoint)
+
+Three issues discovered during device testing — fixed in continuation:
+
+| Bug | Root Cause | Fix |
+|-----|-----------|-----|
+| First letter always 'A' | Sentinel "a" is a letter; Gboard spurious "aa" callback dispatched 'A' | Changed sentinel to "0" (non-letter) |
+| Backspace clears tile but cursor stays | `handleBackspace` letter!=null branch omitted `cursorIndex` decrement | Both clear and retreat in all branches |
+| Keyboard doesn't reappear on tile tap | `requestFocus()` is no-op when already focused; `show()` was missing | Added `keyboardController?.show()` in `onTileTap` |
+
+Regression tests added: `TileGridInputTest.kt` (4 tests), `GridViewModelTest.kt` (+3 tests).
+
+Fix commits:
+- `f8f25d3` fix(04-03): backspace retreats cursor when clearing a filled tile
+- `bfc877e` fix(04-03): change sentinel to non-letter to prevent spurious A dispatch
+- `424ffe8` fix(04-03): show soft keyboard explicitly on tile tap
+
 ## Self-Check: PASSED
 
 Files verified:
