@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Project Setup** - Gradle/Kotlin DSL, linting, pre-commit hooks, and testing frameworks wired up (completed 2026-05-21)
 - [x] **Phase 2: State Model** - ViewModel, tile data model, and MVI architecture — no UI (completed 2026-05-31)
 - [ ] **Phase 3: Grid Rendering** - Static Compose grid driven by ViewModel state, including word-length input
-- [ ] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss
+- [x] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss (completed 2026-06-07)
 - [ ] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics
 - [ ] **Phase 6: Fix / Unfix** - Long-press gesture to fix/unfix tiles with fixed-tile drag guard
 - [ ] **Phase 7: Polish** - Font scaling, 48dp touch targets, dark mode, orientation retention
@@ -69,11 +69,11 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Typing a sequence of letters fills tile slots left-to-right with each character appearing in its slot and the focus advancing automatically
   2. After the last tile slot is filled, the virtual keyboard dismisses without the user tapping a done button
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [x] 04-01-PLAN.md — Wave 0 RED: add MoveCursor/Backspace intents + cursorIndex stub, failing GridViewModelTest + GridScreenTest
 - [x] 04-02-PLAN.md — Wave 1 GREEN: implement handleMoveCursor, handleBackspace, cursorIndex reset
-- [ ] 04-03-PLAN.md — Wave 2 GREEN: TileCard highlight, TileGridInput hidden field, GridScreen wiring + human-verify
+- [x] 04-03-PLAN.md — Wave 2 GREEN: TileCard highlight, TileGridInput hidden field, GridScreen wiring + human-verify
 **UI hint**: yes
 
 ### Phase 5: Drag and Drop
@@ -120,7 +120,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 1. Project Setup | 3/3 | Complete   | 2026-05-21 |
 | 2. State Model | 2/2 | Complete   | 2026-05-31 |
 | 3. Grid Rendering | 1/3 | In Progress|  |
-| 4. Letter Entry | 2/3 | In Progress|  |
+| 4. Letter Entry | 3/3 | Complete   | 2026-06-07 |
 | 5. Drag and Drop | 0/? | Not started | - |
 | 6. Fix / Unfix | 0/? | Not started | - |
 | 7. Polish | 0/? | Not started | - |
