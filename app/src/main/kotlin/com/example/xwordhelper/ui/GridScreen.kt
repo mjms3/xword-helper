@@ -15,24 +15,45 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.xwordhelper.intent.GridIntent
 import com.example.xwordhelper.model.GridUiState
+import com.example.xwordhelper.model.Tile
 import com.example.xwordhelper.viewmodel.GridViewModel
+import com.mohamedrejeb.compose.dnd.DragAndDropContainer
+import com.mohamedrejeb.compose.dnd.DragAndDropState
+import com.mohamedrejeb.compose.dnd.drag.DraggableItem
+import com.mohamedrejeb.compose.dnd.drop.dropTarget
+import com.mohamedrejeb.compose.dnd.rememberDragAndDropState
+
+private const val GHOST_SCALE = 1.1f
+private val GHOST_SHADOW_ELEVATION_DP = 4.dp
+private val SCREEN_HORIZONTAL_PADDING = 16.dp
+private val SCREEN_VERTICAL_PADDING = 32.dp
+private val INPUT_BELOW_SPACING = 24.dp
+private val WORD_ROW_SPACING = 24.dp
+private val TILE_HORIZONTAL_GAP = 4.dp
+private val TILE_MIN_SIZE = 24.dp
+private val TILE_MAX_SIZE = 56.dp
 
 internal fun resolveSwap(
     from: Int?,
@@ -43,14 +64,6 @@ internal fun resolveSwap(
         onSwap(from, to)
     }
 }
-
-private val SCREEN_HORIZONTAL_PADDING = 16.dp
-private val SCREEN_VERTICAL_PADDING = 32.dp
-private val INPUT_BELOW_SPACING = 24.dp
-private val WORD_ROW_SPACING = 24.dp
-private val TILE_HORIZONTAL_GAP = 4.dp
-private val TILE_MIN_SIZE = 24.dp
-private val TILE_MAX_SIZE = 56.dp
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -79,6 +92,9 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
             focusRequester.requestFocus()
             keyboardController?.show()
         },
+        onSwap = { from, to ->
+            viewModel.handleIntent(GridIntent.SwapTiles(from, to))
+        },
         tileInput = {
             TileGridInput(
                 tiles = uiState.tiles,
@@ -99,6 +115,7 @@ internal fun GridScreenContent(
     onWordLengthsSubmitted: (String) -> Unit,
     cursorIndex: Int = 0,
     onTileTap: (Int) -> Unit = {},
+    onSwap: (Int, Int) -> Unit = { _, _ -> },
     tileInput: @Composable () -> Unit = {},
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -125,7 +142,7 @@ internal fun GridScreenContent(
         Column {
             WordLengthInput(onSubmit = onWordLengthsSubmitted)
             Spacer(modifier = Modifier.height(INPUT_BELOW_SPACING))
-            TileGrid(uiState = uiState, cursorIndex = cursorIndex, onTileTap = onTileTap)
+            TileGrid(uiState = uiState, cursorIndex = cursorIndex, onTileTap = onTileTap, onSwap = onSwap)
         }
     }
 }
@@ -135,32 +152,115 @@ private fun TileGrid(
     uiState: GridUiState,
     cursorIndex: Int,
     onTileTap: (Int) -> Unit,
+    onSwap: (Int, Int) -> Unit,
 ) {
     if (uiState.wordRanges.isEmpty()) return
+
+    val dragState = rememberDragAndDropState<Int>()
+    var draggingFromIndex by remember { mutableStateOf<Int?>(null) }
+    var hoverTargetIndex by remember { mutableStateOf<Int?>(null) }
+
     BoxWithConstraints {
         val longestWord = uiState.wordLengths.maxOrNull() ?: 1
         val rawTileSize = (maxWidth - TILE_HORIZONTAL_GAP * (longestWord - 1)) / longestWord
         val tileSizeDp = rawTileSize.coerceIn(TILE_MIN_SIZE, TILE_MAX_SIZE)
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            uiState.wordRanges.forEachIndexed { wordIndex, range ->
-                if (wordIndex > 0) {
-                    Spacer(modifier = Modifier.height(WORD_ROW_SPACING))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(TILE_HORIZONTAL_GAP)) {
-                    range.forEach { flatIndex ->
-                        val tile = uiState.tiles[flatIndex]
-                        TileCard(
-                            tile = tile,
-                            size = tileSizeDp,
-                            isActive = flatIndex == cursorIndex,
-                            onClick = { onTileTap(flatIndex) },
-                        )
+
+        DragAndDropContainer(state = dragState) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                uiState.wordRanges.forEachIndexed { wordIndex, range ->
+                    if (wordIndex > 0) {
+                        Spacer(modifier = Modifier.height(WORD_ROW_SPACING))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(TILE_HORIZONTAL_GAP)) {
+                        range.forEach { flatIndex ->
+                            DraggableTile(
+                                tile = uiState.tiles[flatIndex],
+                                flatIndex = flatIndex,
+                                tileSizeDp = tileSizeDp,
+                                cursorIndex = cursorIndex,
+                                hoverTargetIndex = hoverTargetIndex,
+                                dragState = dragState,
+                                onTileTap = onTileTap,
+                                onSwap = onSwap,
+                                onDragStarted = { draggingFromIndex = flatIndex },
+                                onHoverEnter = { hoverTargetIndex = flatIndex },
+                                onHoverExit = { if (hoverTargetIndex == flatIndex) hoverTargetIndex = null },
+                                onDropped = {
+                                    draggingFromIndex = null
+                                    hoverTargetIndex = null
+                                },
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DraggableTile(
+    tile: Tile,
+    flatIndex: Int,
+    tileSizeDp: Dp,
+    cursorIndex: Int,
+    hoverTargetIndex: Int?,
+    dragState: DragAndDropState<Int>,
+    onTileTap: (Int) -> Unit,
+    onSwap: (Int, Int) -> Unit,
+    onDragStarted: () -> Unit,
+    onHoverEnter: () -> Unit,
+    onHoverExit: () -> Unit,
+    onDropped: () -> Unit,
+) {
+    DraggableItem(
+        state = dragState,
+        key = flatIndex,
+        data = flatIndex,
+        draggableContent = {
+            Box(
+                modifier =
+                    Modifier
+                        .size(tileSizeDp)
+                        .graphicsLayer {
+                            scaleX = GHOST_SCALE
+                            scaleY = GHOST_SCALE
+                            shadowElevation = GHOST_SHADOW_ELEVATION_DP.toPx()
+                            clip = false
+                        },
+            ) {
+                TileCard(tile = tile, size = tileSizeDp)
+            }
+        },
+    ) {
+        val isThisTileDragging = isDragging
+        if (isThisTileDragging) {
+            onDragStarted()
+        }
+        Box(
+            modifier =
+                Modifier.dropTarget(
+                    key = flatIndex,
+                    state = dragState,
+                    onDragEnter = { onHoverEnter() },
+                    onDragExit = { onHoverExit() },
+                    onDrop = { dropState ->
+                        resolveSwap(from = dropState.data, to = flatIndex, onSwap = onSwap)
+                        onDropped()
+                    },
+                ),
+        ) {
+            TileCard(
+                tile = tile,
+                size = tileSizeDp,
+                isActive = flatIndex == cursorIndex,
+                isDragging = isThisTileDragging,
+                isDropTarget = flatIndex == hoverTargetIndex,
+                onClick = { onTileTap(flatIndex) },
+            )
         }
     }
 }
