@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 05-01-PLAN.md (all 3 tasks including spike checkpoint)
-last_updated: "2026-06-07T20:42:13.418Z"
+stopped_at: Paused at 05-02 Task 4 checkpoint — awaiting device verification
+last_updated: "2026-06-07T20:50:33.957Z"
 last_activity: 2026-06-07
 progress:
   total_phases: 7
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 13
-  completed_plans: 12
+  completed_plans: 13
   percent: 40
 ---
 
@@ -105,6 +105,8 @@ Recent decisions affecting current work:
 - [Phase 05-drag-and-drop]: resolveSwap() pure helper isolates swap-dispatch logic from gesture stream for pure JUnit testability (plan 02 implements it in GridScreen.kt)
 - [Phase 05-drag-and-drop]: D-01 RESOLVED: compose-dnd PASS on device — ghost follows finger, cross-word drop fires, hover via onDragEnter/onDragExit; plan 02 uses DragAndDropContainer/DraggableItem/dropTarget path
 - [Phase 05-drag-and-drop]: compose-dnd API corrections: ghost param is draggableContent; content is trailing lambda with DraggableItemScope (isDragging via this.isDragging); dropTarget uses onDragEnter/onDragExit/onDrop (no onDragHover); data via DraggedItemState.data
+- [Phase 05-drag-and-drop]: detekt LongParameterList ignoreAnnotated Composable: Compose functions routinely exceed 6 params; suppression is idiomatic and matches existing FunctionNaming exemption
+- [Phase 05-drag-and-drop]: DraggableTile extracted private composable: TileGrid hit detekt LongMethod at 87 lines (threshold 60); extraction to DraggableTile gives clean single responsibility and passes lint
 
 ### Pending Todos
 
@@ -118,8 +120,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-07T20:42:13.416Z
-Stopped at: Completed 05-01-PLAN.md (all 3 tasks including spike checkpoint)
+Last session: 2026-06-07T20:50:27.763Z
+Stopped at: Paused at 05-02 Task 4 checkpoint — awaiting device verification
 Resume file: None
 
 ### Quick Tasks Completed
