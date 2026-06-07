@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber")
+@file:Suppress("MagicNumber", "LongParameterList")
 
 package com.example.xwordhelper.ui
 

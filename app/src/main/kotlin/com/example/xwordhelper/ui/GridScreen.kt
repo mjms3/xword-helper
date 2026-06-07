@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,6 +40,14 @@ private val TILE_MAX_SIZE = 56.dp
 @Composable
 fun GridScreen(viewModel: GridViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(uiState.tiles.isNotEmpty()) {
+        if (uiState.tiles.isNotEmpty()) {
+            focusRequester.requestFocus()
+        }
+    }
+
     GridScreenContent(
         uiState = uiState,
         onWordLengthsSubmitted = { raw ->
@@ -45,6 +56,21 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
                 viewModel.handleIntent(GridIntent.SetWordLengths(parsed))
             }
         },
+        cursorIndex = uiState.cursorIndex,
+        onTileTap = { index ->
+            viewModel.handleIntent(GridIntent.MoveCursor(index))
+            focusRequester.requestFocus()
+        },
+        tileInput = {
+            TileGridInput(
+                tiles = uiState.tiles,
+                cursorIndex = uiState.cursorIndex,
+                focusRequester = focusRequester,
+                onTypeChar = { i, c -> viewModel.handleIntent(GridIntent.TypeLetter(i, c)) },
+                onMoveCursor = { i -> viewModel.handleIntent(GridIntent.MoveCursor(i)) },
+                onBackspace = { viewModel.handleIntent(GridIntent.Backspace) },
+            )
+        },
     )
 }
 
@@ -52,6 +78,9 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
 internal fun GridScreenContent(
     uiState: GridUiState,
     onWordLengthsSubmitted: (String) -> Unit,
+    cursorIndex: Int = 0,
+    onTileTap: (Int) -> Unit = {},
+    tileInput: @Composable () -> Unit = {},
 ) {
     Box(
         modifier =
@@ -65,16 +94,21 @@ internal fun GridScreenContent(
                     ),
                 ),
     ) {
+        tileInput()
         Column {
             WordLengthInput(onSubmit = onWordLengthsSubmitted)
             Spacer(modifier = Modifier.height(INPUT_BELOW_SPACING))
-            TileGrid(uiState = uiState)
+            TileGrid(uiState = uiState, cursorIndex = cursorIndex, onTileTap = onTileTap)
         }
     }
 }
 
 @Composable
-private fun TileGrid(uiState: GridUiState) {
+private fun TileGrid(
+    uiState: GridUiState,
+    cursorIndex: Int,
+    onTileTap: (Int) -> Unit,
+) {
     if (uiState.wordRanges.isEmpty()) return
     BoxWithConstraints {
         val longestWord = uiState.wordLengths.maxOrNull() ?: 1
@@ -89,8 +123,14 @@ private fun TileGrid(uiState: GridUiState) {
                     Spacer(modifier = Modifier.height(WORD_ROW_SPACING))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(TILE_HORIZONTAL_GAP)) {
-                    uiState.tiles.slice(range).forEach { tile ->
-                        TileCard(tile = tile, size = tileSizeDp)
+                    range.forEach { flatIndex ->
+                        val tile = uiState.tiles[flatIndex]
+                        TileCard(
+                            tile = tile,
+                            size = tileSizeDp,
+                            isActive = flatIndex == cursorIndex,
+                            onClick = { onTileTap(flatIndex) },
+                        )
                     }
                 }
             }
