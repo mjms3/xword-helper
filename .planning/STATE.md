@@ -2,7 +2,7 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
+status: executing
 stopped_at: Completed 04-letter-entry/04-01-PLAN.md
 last_updated: "2026-06-07T15:11:25.620Z"
 last_activity: 2026-06-07
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 03 — grid-rendering
+**Current focus:** Phase 04 — letter-entry
 
 ## Current Position
 
-Phase: 03 (grid-rendering) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
+Phase: 04 (letter-entry) — EXECUTING
+Plan: 1 of 3 complete
+Status: Wave 0 complete — ready for Wave 1
 Last activity: 2026-06-07
 
 Progress: [████░░░░░░] 40%
