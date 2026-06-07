@@ -103,7 +103,15 @@ class GridViewModel : ViewModel() {
         return state.copy(tiles = updatedTiles)
     }
 
-    private fun handleMoveCursor(state: GridUiState, index: Int): GridUiState = state
+    private fun handleMoveCursor(
+        state: GridUiState,
+        index: Int,
+    ): GridUiState =
+        if (index in state.tiles.indices) {
+            state.copy(cursorIndex = index)
+        } else {
+            state
+        }
 
     private fun handleBackspace(state: GridUiState): GridUiState = state
 
