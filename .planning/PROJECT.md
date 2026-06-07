@@ -24,11 +24,18 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - [x] Word boundary ranges derived correctly from `wordLengths` input via parameterised tests — Validated in Phase 2: state-model
 - [x] `GridUiState` carries all fields needed to render and gesture without composables reaching outside state — Validated in Phase 2: state-model
 
+### Validated (Phase 3)
+
+- [x] Grid displays a row of empty letter tiles for each word at the specified length — Validated in Phase 3: grid-rendering
+- [x] User can specify one or more word lengths (e.g. "7,3") to create a multi-word grid — Validated in Phase 3: grid-rendering
+
+### Validated (Phase 4)
+
+- [x] User can type a string of letters that fills tile slots left-to-right across the grid — Validated in Phase 4: letter-entry (ENTRY-01)
+- [x] Virtual keyboard auto-dismisses after the last tile slot is filled — Validated in Phase 4: letter-entry (ENTRY-02)
+
 ### Active
 
-- [ ] User can specify one or more word lengths (e.g. "7,3") to create a multi-word grid
-- [ ] Grid displays a row of empty letter tiles for each word at the specified length
-- [ ] User can type a string of letters that fills tile slots left-to-right across the grid
 - [ ] User can drag tiles freely between any slot across all words
 - [ ] User can fix a tile (long press or double tap) — tile turns light green and cannot be moved
 - [ ] User can unfix a tile by repeating the fix gesture
@@ -78,4 +85,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-31 — Phase 2 (state-model) complete*
+*Last updated: 2026-06-07 — Phase 4 (letter-entry) complete*
