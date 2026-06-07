@@ -17,6 +17,11 @@ output-reports:
 
 complexity:
   active: true
+  LongParameterList:
+    active: true
+    # Composable functions commonly have many parameters — suppress for @Composable
+    ignoreAnnotated:
+      - 'Composable'
 coroutines:
   active: true
 empty-blocks:

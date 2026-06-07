@@ -30,6 +30,7 @@ private val CURSOR_BORDER_WIDTH = 3.dp
 private const val FIXED_TILE_MARKER = "fixed"
 private const val UNFIXED_TILE_MARKER = "unfixed"
 private const val ACTIVE_TILE_MARKER = "active_tile"
+private const val DROP_TARGET_MARKER = "drop_target"
 
 @Composable
 fun TileCard(
@@ -37,13 +38,26 @@ fun TileCard(
     size: Dp,
     modifier: Modifier = Modifier,
     isActive: Boolean = false,
+    isDragging: Boolean = false,
+    isDropTarget: Boolean = false,
     onClick: () -> Unit = {},
 ) {
-    val backgroundColor = if (tile.isFixed) FixedTileGreen else Color.Transparent
     val marker = if (tile.isFixed) FIXED_TILE_MARKER else UNFIXED_TILE_MARKER
-    val borderColor =
-        if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val borderWidth = if (isActive) CURSOR_BORDER_WIDTH else TILE_BORDER_WIDTH
+
+    val (borderColor, borderWidth) =
+        when {
+            isDragging -> Pair(MaterialTheme.colorScheme.primary, CURSOR_BORDER_WIDTH)
+            isDropTarget -> Pair(MaterialTheme.colorScheme.secondary, CURSOR_BORDER_WIDTH)
+            isActive -> Pair(MaterialTheme.colorScheme.primary, CURSOR_BORDER_WIDTH)
+            else -> Pair(MaterialTheme.colorScheme.outline, TILE_BORDER_WIDTH)
+        }
+    val backgroundColor =
+        when {
+            isDragging -> Color.Transparent
+            tile.isFixed -> FixedTileGreen
+            else -> Color.Transparent
+        }
+    val showLetter = !isDragging
 
     Box(
         modifier =
@@ -54,14 +68,12 @@ fun TileCard(
                 .background(color = backgroundColor, shape = TILE_CORNER_RADIUS)
                 .border(width = borderWidth, color = borderColor, shape = TILE_CORNER_RADIUS),
     ) {
-        // Zero-size sibling node carries active_tile tag — avoids sharing testTag with "tile"
-        // on the same Box (only one testTag survives per semantic node).
         if (isActive) {
             Box(modifier = Modifier.testTag(ACTIVE_TILE_MARKER))
         }
-        // Explicit size(size) covers the full tile so performClick() hits the correct area.
-        // clickable is here (not on the outer Box) so mergeDescendants=true from clickable
-        // does not swallow the outer "tile" testTag.
+        if (isDropTarget) {
+            Box(modifier = Modifier.testTag(DROP_TARGET_MARKER))
+        }
         Box(
             modifier =
                 Modifier
@@ -71,7 +83,7 @@ fun TileCard(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = tile.letter?.toString() ?: "",
+                text = if (showLetter) tile.letter?.toString() ?: "" else "",
                 style =
                     MaterialTheme.typography.titleLarge.copy(
                         fontSize = 20.sp,
