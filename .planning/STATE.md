@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 05-01-PLAN.md tasks 1-2; paused at Task 3 checkpoint (human spike for compose-dnd)
-last_updated: "2026-06-07T20:27:27.660Z"
+status: verifying
+stopped_at: Completed 05-01-PLAN.md (all 3 tasks including spike checkpoint)
+last_updated: "2026-06-07T20:42:13.418Z"
 last_activity: 2026-06-07
 progress:
   total_phases: 7
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 
 Phase: 05 (drag-and-drop) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-06-07
 
 Progress: [████░░░░░░] 40%
@@ -65,6 +65,7 @@ Progress: [████░░░░░░] 40%
 | Phase 04-letter-entry P02 | 2 | 2 tasks | 1 files |
 | Phase 04-letter-entry P03 | 60 | 3 tasks | 3 files |
 | Phase 05-drag-and-drop P01 | 4 | 2 tasks | 4 files |
+| Phase 05-drag-and-drop P01 | 4 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -102,6 +103,8 @@ Recent decisions affecting current work:
 - [Phase 04-letter-entry]: TileInputContext data class groups 6 callback params for handleBufferChange to avoid detekt LongParameterList; autoCorrectEnabled=false used (not deprecated autoCorrect) per BOM 2026.04.01
 - [Phase 05-drag-and-drop]: compose-dnd pinned to 0.4.0 (latest on Maven Central — 0.5.0 not yet released); minSdk bumped 23->24 for compose-dnd-android manifest requirement
 - [Phase 05-drag-and-drop]: resolveSwap() pure helper isolates swap-dispatch logic from gesture stream for pure JUnit testability (plan 02 implements it in GridScreen.kt)
+- [Phase 05-drag-and-drop]: D-01 RESOLVED: compose-dnd PASS on device — ghost follows finger, cross-word drop fires, hover via onDragEnter/onDragExit; plan 02 uses DragAndDropContainer/DraggableItem/dropTarget path
+- [Phase 05-drag-and-drop]: compose-dnd API corrections: ghost param is draggableContent; content is trailing lambda with DraggableItemScope (isDragging via this.isDragging); dropTarget uses onDragEnter/onDragExit/onDrop (no onDragHover); data via DraggedItemState.data
 
 ### Pending Todos
 
@@ -115,8 +118,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-07T20:27:27.658Z
-Stopped at: Completed 05-01-PLAN.md tasks 1-2; paused at Task 3 checkpoint (human spike for compose-dnd)
+Last session: 2026-06-07T20:42:13.416Z
+Stopped at: Completed 05-01-PLAN.md (all 3 tasks including spike checkpoint)
 Resume file: None
 
 ### Quick Tasks Completed

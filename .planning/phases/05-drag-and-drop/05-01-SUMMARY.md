@@ -33,27 +33,28 @@ key-files:
 key-decisions:
   - "compose-dnd pinned to 0.4.0 (latest on Maven Central); plan specified 0.5.0 which does not exist"
   - "minSdk bumped 23 -> 24: compose-dnd-android 0.4.0 declares minSdk 24 in its manifest"
-  - "Spike decision (compose-dnd PASS/FAIL) recorded at Task 3 checkpoint — plan 02 branches on this"
+  - "D-01 RESOLVED: compose-dnd PASS — ghost follows finger, cross-word drop fires, hover via onDragEnter/onDragExit, ghost via graphicsLayer in draggableContent lambda"
+  - "API: ghost param is draggableContent (not shadowContent/dragContent); content is trailing lambda with DraggableItemScope (isDragging via this.isDragging); dropTarget uses onDragEnter/onDragExit/onDrop (no onDragHover); data accessed via DraggedItemState.data"
 
 patterns-established:
   - "resolveSwap(from: Int?, to: Int?, onSwap: (Int, Int) -> Unit): pure helper to be implemented in GridScreen.kt, testable without gesture infrastructure"
 
 requirements-completed: [INTERACT-01]
 
-duration: 4min
+duration: ~4min + spike
 completed: 2026-06-07
 ---
 
 # Phase 5 Plan 01: Drag-and-Drop Setup (Wave 0 — RED Tests + compose-dnd Spike) Summary
 
-**compose-dnd 0.4.0 added to classpath and Wave 0 RED tests written for TileCard drag-state params and resolveSwap() dispatch contract; spike checkpoint awaiting human device verification**
+**compose-dnd 0.4.0 added to classpath, Wave 0 RED tests written for TileCard drag-state params and resolveSwap() dispatch contract, compose-dnd device spike confirmed PASS — plan 02 uses DragAndDropContainer/DraggableItem/dropTarget path**
 
 ## Performance
 
-- **Duration:** ~4 min
+- **Duration:** ~4 min (automation) + spike session
 - **Started:** 2026-06-07T20:22:22Z
-- **Completed:** 2026-06-07T20:26:04Z (at checkpoint)
-- **Tasks:** 2 of 3 complete (Task 3 is a human-verify checkpoint)
+- **Completed:** 2026-06-07 (spike resolved)
+- **Tasks:** 3 of 3 complete
 - **Files modified:** 4
 
 ## Accomplishments
@@ -62,12 +63,13 @@ completed: 2026-06-07
 - `TileCardDragStateTest.kt`: 4 compile-failing RED tests assert `isDragging` (source tile shows empty) and `isDropTarget` (drop-target tag) params that do not yet exist on `TileCard`
 - `TileGridDragTest.kt`: 3 compile-failing RED tests assert `resolveSwap()` pure helper contract (valid swap fires once, drop-on-null skips, drop-on-self skips)
 - minSdk bumped 23 → 24 to satisfy `compose-dnd-android 0.4.0` manifest requirement
+- Compose-dnd device spike completed: PASS — ghost follows finger, cross-word drop fires, hover via onDragEnter/onDragExit, ghost customization via graphicsLayer inside draggableContent; D-01 resolved, plan 02 uses compose-dnd path
 
 ## Task Commits
 
 1. **Task 1: Add compose-dnd 0.4.0 to version catalog and app dependencies** - `8f7ba4e` (chore)
 2. **Task 2: Write RED tests for TileCard drag states and TileGrid swap dispatch** - `00739ed` (test)
-3. **Task 3: compose-dnd spike** - AWAITING CHECKPOINT (human-verify)
+3. **Task 3: compose-dnd spike — decide implementation path (D-01)** - CHECKPOINT RESOLVED (human-verify PASS)
 
 ## Files Created/Modified
 
@@ -112,21 +114,26 @@ completed: 2026-06-07
 - `assertDoesNotExist` and `assertExists` are member functions on `SemanticsNodeInteraction` (not top-level extension imports) — fixed import cleanup before commit.
 - ktlint: blank line at start of class body in `TileGridDragTest.kt` — removed before final commit.
 
-## Spike Decision (Task 3 — AWAITING HUMAN)
+## Spike Decision (Task 3 — RESOLVED)
 
-**Status:** Awaiting checkpoint completion.
+**Decision: compose-dnd PASS — plan 02 uses the DragAndDropContainer / DraggableItem / dropTarget path.**
 
-**What to verify on device/emulator:**
-1. Drag ghost follows the finger (floating tile copy appears under finger during drag)
-2. Cross-word drop fires: long-press tile in row 1, drag to row 2 slot, release → `onDrop` logs `from=1, to=3` (correct cross-row indices)
+**Device spike results:**
+1. Ghost follows finger: YES — `draggableContent` param renders the floating ghost
+2. Source placeholder: YES — `isDragging=true` confirmed on source tile via logcat
+3. Cross-word drop fires: YES — `DROP: from=2 to=3` (row 1 tile dragged to row 2 slot)
+4. Hover state: YES — `onDragEnter`/`onDragExit` callbacks fire; `isHover=true` appears in logcat while finger is over target
+5. Ghost scale/shadow: confirmed — `graphicsLayer` works inside `draggableContent` lambda
 
-**Also note for plan 02:**
-- Does `dropTarget` expose `onDragEnter`/`onDragOver` hover callback? (needed for D-06 hover border)
-- Does `DraggableItem` allow ghost customization via config param or `graphicsLayer` inside `isDragging` lambda?
+**CRITICAL API corrections for plan 02 (these override plan 02's API assumptions):**
 
-**Plan 02 branches on this result:**
-- PASS → use `DragAndDropContainer` / `DraggableItem` / `dropTarget` path
-- FAIL → use raw `detectDragGesturesAfterLongPress` + `onGloballyPositioned` + manual ghost `Box` path
+| Concept | Correct API | Common Wrong Assumption |
+|---------|-------------|------------------------|
+| Ghost composable param | `draggableContent` | `shadowContent`, `dragContent` |
+| Main tile param | `content` — trailing lambda with `DraggableItemScope` receiver | separate `isDragging` param |
+| Accessing drag state | `this.isDragging` inside `content` lambda (scope receiver) | external state hoisting |
+| Hover state | `onDragEnter` / `onDragExit` on `dropTarget` | `onDragHover` (does not exist) |
+| Dragged data access | `DraggedItemState.data` | `.item`, `.value`, `.payload` |
 
 ## Known Stubs
 
@@ -134,9 +141,10 @@ None — this plan delivers only dependency wiring and RED tests. No production 
 
 ## Next Phase Readiness
 
-- Plan 02 can proceed as soon as the human spike confirms the implementation path (Task 3 checkpoint)
-- RED tests are in place; plan 02 turns them GREEN by adding `isDragging`/`isDropTarget` to `TileCard` and implementing `resolveSwap()` in `GridScreen.kt`
+- Plan 02 is unblocked: D-01 resolved as compose-dnd PASS
+- RED tests in place; plan 02 turns them GREEN by adding `isDragging`/`isDropTarget` to `TileCard` and implementing `resolveSwap()` in `GridScreen.kt`
+- Plan 02 must use the API corrections documented in the Spike Decision section above — particularly `draggableContent` (not `shadowContent`) and `onDragEnter`/`onDragExit` (not `onDragHover`)
 
 ---
 *Phase: 05-drag-and-drop*
-*Completed: 2026-06-07 (partial — Task 3 checkpoint pending)*
+*Completed: 2026-06-07*
