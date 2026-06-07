@@ -34,6 +34,16 @@ import com.example.xwordhelper.intent.GridIntent
 import com.example.xwordhelper.model.GridUiState
 import com.example.xwordhelper.viewmodel.GridViewModel
 
+internal fun resolveSwap(
+    from: Int?,
+    to: Int?,
+    onSwap: (Int, Int) -> Unit,
+) {
+    if (from != null && to != null && from != to) {
+        onSwap(from, to)
+    }
+}
+
 private val SCREEN_HORIZONTAL_PADDING = 16.dp
 private val SCREEN_VERTICAL_PADDING = 32.dp
 private val INPUT_BELOW_SPACING = 24.dp
