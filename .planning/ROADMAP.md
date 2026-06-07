@@ -84,7 +84,10 @@ Plans:
   1. Dragging a tile from one slot and dropping it onto another slot swaps the two tiles (neither tile is lost or duplicated)
   2. Dragging a tile from one word's row and dropping it into a different word's row completes successfully with correct swap
   3. The tile being dragged is visually elevated or highlighted during the drag gesture
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 05-01-PLAN.md — Wave 0: add compose-dnd 0.5.0 dependency, write RED TileCardDragStateTest + TileGridDragTest, run compose-dnd spike to decide implementation path (human-verify)
+- [ ] 05-02-PLAN.md — Wave 1 GREEN: TileCard isDragging/isDropTarget states, resolveSwap dispatch, drag gesture layer (ghost + hover + SwapTiles), device verify
 **UI hint**: yes
 
 ### Phase 6: Fix / Unfix
@@ -121,6 +124,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 2. State Model | 2/2 | Complete   | 2026-05-31 |
 | 3. Grid Rendering | 1/3 | In Progress|  |
 | 4. Letter Entry | 3/3 | Complete   | 2026-06-07 |
-| 5. Drag and Drop | 0/? | Not started | - |
+| 5. Drag and Drop | 0/2 | Not started | - |
 | 6. Fix / Unfix | 0/? | Not started | - |
 | 7. Polish | 0/? | Not started | - |
