@@ -117,26 +117,13 @@ class GridViewModel : ViewModel() {
     private fun handleBackspace(state: GridUiState): GridUiState {
         val cursor = state.cursorIndex
         val currentTile = state.tiles.getOrNull(cursor) ?: return state
-        return when {
-            currentTile.letter != null -> {
-                val updatedTiles =
-                    state.tiles
-                        .toMutableList()
-                        .also { it[cursor] = currentTile.copy(letter = null) }
-                        .toList()
-                state.copy(tiles = updatedTiles)
-            }
-            cursor > 0 -> {
-                val prevIndex = cursor - 1
-                val updatedTiles =
-                    state.tiles
-                        .toMutableList()
-                        .also { it[prevIndex] = it[prevIndex].copy(letter = null) }
-                        .toList()
-                state.copy(tiles = updatedTiles, cursorIndex = prevIndex)
-            }
-            else -> state
-        }
+        val newCursor = maxOf(0, cursor - 1)
+        val updatedTiles =
+            state.tiles
+                .toMutableList()
+                .also { it[cursor] = currentTile.copy(letter = null) }
+                .toList()
+        return state.copy(tiles = updatedTiles, cursorIndex = newCursor)
     }
 
     private fun computeWordRanges(lengths: List<Int>): List<IntRange> {

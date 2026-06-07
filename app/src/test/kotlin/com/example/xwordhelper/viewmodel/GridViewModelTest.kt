@@ -158,7 +158,7 @@ class GridViewModelTest {
         }
 
     @Test
-    fun backspaceClearsLetterAtCursorAndKeepsCursor() =
+    fun backspaceClearsLetterAtCursorAndRetreatsCursor() =
         runTest {
             viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
             viewModel.handleIntent(GridIntent.MoveCursor(1))
@@ -166,18 +166,19 @@ class GridViewModelTest {
             viewModel.handleIntent(GridIntent.Backspace)
             val state = viewModel.uiState.value
             assertNull(state.tiles[1].letter)
-            assertEquals(1, state.cursorIndex)
+            assertEquals(0, state.cursorIndex)
         }
 
     @Test
-    fun backspaceOnEmptyTileRetreatsCursorAndClearsPrevious() =
+    fun backspaceOnEmptyTileRetreatsCursorAndLeavesAdjacentTileUntouched() =
         runTest {
             viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
             viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
             viewModel.handleIntent(GridIntent.MoveCursor(1))
             viewModel.handleIntent(GridIntent.Backspace)
             val state = viewModel.uiState.value
-            assertNull(state.tiles[0].letter)
+            assertNull(state.tiles[1].letter)
+            assertEquals('A', state.tiles[0].letter)
             assertEquals(0, state.cursorIndex)
         }
 
@@ -190,6 +191,53 @@ class GridViewModelTest {
             val after = viewModel.uiState.value
             assertEquals(0, after.cursorIndex)
             assertEquals(before.tiles, after.tiles)
+        }
+
+    // Bug 2 regression: backspace clears current tile AND retreats cursor
+    @Test
+    fun backspaceClearsCurrentTileAndRetreatsCursor() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(4)))
+            viewModel.handleIntent(GridIntent.MoveCursor(2))
+            viewModel.handleIntent(GridIntent.TypeLetter(2, 'C'))
+
+            viewModel.handleIntent(GridIntent.Backspace)
+
+            val state = viewModel.uiState.value
+            assertNull(state.tiles[2].letter)
+            assertEquals(1, state.cursorIndex)
+        }
+
+    @Test
+    fun backspaceAtIndexZeroClearsTileAndStaysAtZero() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(4)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'X'))
+
+            viewModel.handleIntent(GridIntent.Backspace)
+
+            val state = viewModel.uiState.value
+            assertNull(state.tiles[0].letter)
+            assertEquals(0, state.cursorIndex)
+        }
+
+    @Test
+    fun multipleBackspaceRetreatCursorSequentially() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(4)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'B'))
+            viewModel.handleIntent(GridIntent.TypeLetter(2, 'C'))
+            viewModel.handleIntent(GridIntent.MoveCursor(2))
+
+            viewModel.handleIntent(GridIntent.Backspace) // cursor: 2→1, tile 2 cleared
+            viewModel.handleIntent(GridIntent.Backspace) // cursor: 1→0, tile 1 cleared
+
+            val state = viewModel.uiState.value
+            assertEquals(0, state.cursorIndex)
+            assertNull(state.tiles[1].letter)
+            assertNull(state.tiles[2].letter)
+            assertEquals('A', state.tiles[0].letter)
         }
 
     @Test
