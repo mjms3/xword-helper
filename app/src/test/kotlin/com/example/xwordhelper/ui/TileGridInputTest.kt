@@ -86,6 +86,17 @@ class TileGridInputTest {
 
         assertTrue(backspaceDispatched)
     }
+
+    @Test
+    fun `consecutive backspace events both dispatch`() {
+        var count = 0
+        val ctx = makeFakeContext(tileCount = 4, onBackspace = { count++ })
+
+        handleBufferChange("0", "", ctx)
+        handleBufferChange("0", "", ctx)
+
+        assertEquals(2, count)
+    }
 }
 
 private fun makeFakeContext(

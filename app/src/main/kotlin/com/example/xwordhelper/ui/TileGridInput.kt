@@ -16,9 +16,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.example.xwordhelper.model.Tile
 
@@ -44,7 +46,7 @@ fun TileGridInput(
     onBackspace: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
-    var inputBuffer by remember { mutableStateOf(SENTINEL) }
+    var inputBuffer by remember { mutableStateOf(TextFieldValue(SENTINEL, TextRange(SENTINEL.length))) }
 
     BasicTextField(
         value = inputBuffer,
@@ -58,7 +60,8 @@ fun TileGridInput(
                     onMoveCursor = onMoveCursor,
                     onBackspace = onBackspace,
                 )
-            inputBuffer = handleBufferChange(previous = inputBuffer, next = newValue, context = context)
+            val resultText = handleBufferChange(previous = inputBuffer.text, next = newValue.text, context = context)
+            inputBuffer = TextFieldValue(resultText, TextRange(resultText.length))
         },
         modifier =
             Modifier
