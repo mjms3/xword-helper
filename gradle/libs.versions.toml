@@ -1,7 +1,7 @@
 [versions]
 agp = "9.2.0"
 compileSdk = "36"
-minSdk = "23"
+minSdk = "24"
 targetSdk = "36"
 composeBom = "2026.04.01"
 activityCompose = "1.10.1"
