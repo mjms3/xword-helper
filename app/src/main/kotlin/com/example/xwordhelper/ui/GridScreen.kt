@@ -20,8 +20,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,10 +39,12 @@ private val TILE_HORIZONTAL_GAP = 4.dp
 private val TILE_MIN_SIZE = 24.dp
 private val TILE_MAX_SIZE = 56.dp
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun GridScreen(viewModel: GridViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(uiState.tiles.isNotEmpty()) {
         if (uiState.tiles.isNotEmpty()) {
@@ -60,6 +64,7 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
         onTileTap = { index ->
             viewModel.handleIntent(GridIntent.MoveCursor(index))
             focusRequester.requestFocus()
+            keyboardController?.show()
         },
         tileInput = {
             TileGridInput(
