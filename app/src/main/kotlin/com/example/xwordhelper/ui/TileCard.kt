@@ -4,6 +4,7 @@ package com.example.xwordhelper.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,29 +26,37 @@ import com.example.xwordhelper.ui.theme.FixedTileGreen
 
 private val TILE_CORNER_RADIUS = RoundedCornerShape(6.dp)
 private val TILE_BORDER_WIDTH = 1.5.dp
+private val CURSOR_BORDER_WIDTH = 3.dp
 private const val FIXED_TILE_MARKER = "fixed"
 private const val UNFIXED_TILE_MARKER = "unfixed"
+private const val ACTIVE_TILE_MARKER = "active_tile"
 
 @Composable
 fun TileCard(
     tile: Tile,
     size: Dp,
     modifier: Modifier = Modifier,
+    isActive: Boolean = false,
+    onClick: () -> Unit = {},
 ) {
     val backgroundColor = if (tile.isFixed) FixedTileGreen else Color.Transparent
     val marker = if (tile.isFixed) FIXED_TILE_MARKER else UNFIXED_TILE_MARKER
+    val borderColor =
+        if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val borderWidth = if (isActive) CURSOR_BORDER_WIDTH else TILE_BORDER_WIDTH
     Box(
         modifier =
             modifier
                 .size(size)
                 .testTag("tile")
+                .then(if (isActive) Modifier.testTag(ACTIVE_TILE_MARKER) else Modifier)
                 .semantics { contentDescription = marker }
                 .background(color = backgroundColor, shape = TILE_CORNER_RADIUS)
                 .border(
-                    width = TILE_BORDER_WIDTH,
-                    color = MaterialTheme.colorScheme.outline,
+                    width = borderWidth,
+                    color = borderColor,
                     shape = TILE_CORNER_RADIUS,
-                ),
+                ).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box(modifier = Modifier.testTag("tile_${tile.id}")) {
