@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
@@ -178,4 +179,31 @@ class GridScreenTest {
         composeTestRule.onNodeWithTag("tile_2").performClick()
         assertEquals(2, tapped)
     }
+
+    @Test
+    fun backgroundTapDoesNotTriggerTileTapCallback() {
+        var tileTapCount = 0
+        composeTestRule.setContent {
+            GridScreenContent(
+                uiState = makeUiStateWithTiles(4),
+                onWordLengthsSubmitted = {},
+                cursorIndex = 0,
+                onTileTap = { tileTapCount++ },
+            )
+        }
+
+        composeTestRule.onRoot().performClick()
+
+        assertEquals(0, tileTapCount)
+    }
+}
+
+private fun makeUiStateWithTiles(count: Int): GridUiState {
+    val tiles = List(count) { Tile(id = it, letter = null, isFixed = false) }
+    return GridUiState(
+        tiles = tiles,
+        wordLengths = listOf(count),
+        wordRanges = listOf(0 until count),
+        cursorIndex = 0,
+    )
 }

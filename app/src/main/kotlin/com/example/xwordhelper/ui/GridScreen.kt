@@ -3,6 +3,7 @@
 package com.example.xwordhelper.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,6 +82,7 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun GridScreenContent(
     uiState: GridUiState,
@@ -87,6 +91,9 @@ internal fun GridScreenContent(
     onTileTap: (Int) -> Unit = {},
     tileInput: @Composable () -> Unit = {},
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
     Box(
         modifier =
             Modifier
@@ -97,7 +104,12 @@ internal fun GridScreenContent(
                         horizontal = SCREEN_HORIZONTAL_PADDING,
                         vertical = SCREEN_VERTICAL_PADDING,
                     ),
-                ),
+                ).pointerInput(Unit) {
+                    detectTapGestures {
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                    }
+                },
     ) {
         tileInput()
         Column {
