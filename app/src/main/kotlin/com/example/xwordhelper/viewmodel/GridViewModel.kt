@@ -46,6 +46,7 @@ class GridViewModel : ViewModel() {
             tiles = tiles,
             wordRanges = ranges,
             wordLengths = lengths,
+            cursorIndex = 0,
         )
     }
 
@@ -103,9 +104,40 @@ class GridViewModel : ViewModel() {
         return state.copy(tiles = updatedTiles)
     }
 
-    private fun handleMoveCursor(state: GridUiState, index: Int): GridUiState = state
+    private fun handleMoveCursor(
+        state: GridUiState,
+        index: Int,
+    ): GridUiState =
+        if (index in state.tiles.indices) {
+            state.copy(cursorIndex = index)
+        } else {
+            state
+        }
 
-    private fun handleBackspace(state: GridUiState): GridUiState = state
+    private fun handleBackspace(state: GridUiState): GridUiState {
+        val cursor = state.cursorIndex
+        val currentTile = state.tiles.getOrNull(cursor) ?: return state
+        return when {
+            currentTile.letter != null -> {
+                val updatedTiles =
+                    state.tiles
+                        .toMutableList()
+                        .also { it[cursor] = currentTile.copy(letter = null) }
+                        .toList()
+                state.copy(tiles = updatedTiles)
+            }
+            cursor > 0 -> {
+                val prevIndex = cursor - 1
+                val updatedTiles =
+                    state.tiles
+                        .toMutableList()
+                        .also { it[prevIndex] = it[prevIndex].copy(letter = null) }
+                        .toList()
+                state.copy(tiles = updatedTiles, cursorIndex = prevIndex)
+            }
+            else -> state
+        }
+    }
 
     private fun computeWordRanges(lengths: List<Int>): List<IntRange> {
         var offset = 0

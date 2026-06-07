@@ -69,10 +69,10 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Typing a sequence of letters fills tile slots left-to-right with each character appearing in its slot and the focus advancing automatically
   2. After the last tile slot is filled, the virtual keyboard dismisses without the user tapping a done button
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 Plans:
 - [x] 04-01-PLAN.md — Wave 0 RED: add MoveCursor/Backspace intents + cursorIndex stub, failing GridViewModelTest + GridScreenTest
-- [ ] 04-02-PLAN.md — Wave 1 GREEN: implement handleMoveCursor, handleBackspace, cursorIndex reset
+- [x] 04-02-PLAN.md — Wave 1 GREEN: implement handleMoveCursor, handleBackspace, cursorIndex reset
 - [ ] 04-03-PLAN.md — Wave 2 GREEN: TileCard highlight, TileGridInput hidden field, GridScreen wiring + human-verify
 **UI hint**: yes
 
@@ -120,7 +120,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 1. Project Setup | 3/3 | Complete   | 2026-05-21 |
 | 2. State Model | 2/2 | Complete   | 2026-05-31 |
 | 3. Grid Rendering | 1/3 | In Progress|  |
-| 4. Letter Entry | 1/3 | In Progress|  |
+| 4. Letter Entry | 2/3 | In Progress|  |
 | 5. Drag and Drop | 0/? | Not started | - |
 | 6. Fix / Unfix | 0/? | Not started | - |
 | 7. Polish | 0/? | Not started | - |
