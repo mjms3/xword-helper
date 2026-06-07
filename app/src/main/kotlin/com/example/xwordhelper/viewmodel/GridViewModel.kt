@@ -25,6 +25,8 @@ class GridViewModel : ViewModel() {
             is GridIntent.TypeLetter -> handleTypeLetter(state, intent.index, intent.char)
             is GridIntent.SwapTiles -> handleSwapTiles(state, intent.fromIndex, intent.toIndex)
             is GridIntent.ToggleFixed -> handleToggleFixed(state, intent.index)
+            is GridIntent.MoveCursor -> handleMoveCursor(state, intent.index)
+            is GridIntent.Backspace -> handleBackspace(state)
         }
 
     private fun handleSetWordLengths(lengths: List<Int>): GridUiState {
@@ -100,6 +102,10 @@ class GridViewModel : ViewModel() {
                 }.toList()
         return state.copy(tiles = updatedTiles)
     }
+
+    private fun handleMoveCursor(state: GridUiState, index: Int): GridUiState = state
+
+    private fun handleBackspace(state: GridUiState): GridUiState = state
 
     private fun computeWordRanges(lengths: List<Int>): List<IntRange> {
         var offset = 0
