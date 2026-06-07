@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -57,13 +58,13 @@ fun TileCard(
                     .border(width = borderWidth, color = borderColor, shape = TILE_CORNER_RADIUS),
         ) {
             // Inner Box fills the tile, carries tile_N tag, and handles clicks.
-            // matchParentSize ensures performClick() in tests hits the full tile area.
+            // fillMaxSize ensures performClick() in tests hits the full tile area.
             // clickable is on this inner Box (not the outer) so mergeDescendants=true
             // does not swallow the outer "tile" testTag.
             Box(
                 modifier =
                     Modifier
-                        .matchParentSize()
+                        .fillMaxSize()
                         .testTag("tile_${tile.id}")
                         .clickable(onClick = onClick),
                 contentAlignment = Alignment.Center,
