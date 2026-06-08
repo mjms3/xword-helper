@@ -38,11 +38,13 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 - [x] User can drag any tile to any slot across any word; tiles swap positions on drop (INTERACT-01) — Validated in Phase 5: drag-and-drop
 
+### Validated (Phase 6)
+
+- [x] User can fix a tile (double-tap) — tile turns light green and cannot be dragged (INTERACT-02) — Validated in Phase 6: fix-unfix
+- [x] User can unfix a tile by double-tapping again — tile returns to default appearance and becomes draggable (INTERACT-03) — Validated in Phase 6: fix-unfix
+
 ### Active
 
-- [ ] User can fix a tile (long press or double tap) — tile turns light green and cannot be moved
-- [ ] User can fix a tile (long press or double tap) — tile turns light green and cannot be moved
-- [ ] User can unfix a tile by repeating the fix gesture
 - [ ] App works entirely offline with no external API calls
 
 ### Out of Scope
@@ -89,4 +91,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-07 — Phase 4 (letter-entry) complete*
+*Last updated: 2026-06-08 — Phase 6 (fix-unfix) complete*
