@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 05 — drag-and-drop
+**Current focus:** Phase 06 — fix-unfix
 
 ## Current Position
 
-Phase: 6
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-06-08
+Phase: 06 (fix-unfix) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 06
+Last activity: 2026-06-08 -- Phase 06 execution started
 
 Progress: [████░░░░░░] 40%
 
