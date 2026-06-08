@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Paused at 05-02 Task 4 checkpoint — awaiting device verification
-last_updated: "2026-06-07T20:50:33.957Z"
-last_activity: 2026-06-07
+stopped_at: Completed 05-drag-and-drop 05-02-PLAN.md — Phase 5 fully complete, INTERACT-01 device-verified
+last_updated: "2026-06-08T07:13:55.785Z"
+last_activity: 2026-06-08
 progress:
   total_phases: 7
   completed_phases: 5
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 Phase: 05 (drag-and-drop) — EXECUTING
 Plan: 2 of 2
 Status: Phase complete — ready for verification
-Last activity: 2026-06-07
+Last activity: 2026-06-08
 
 Progress: [████░░░░░░] 40%
 
@@ -66,6 +66,7 @@ Progress: [████░░░░░░] 40%
 | Phase 04-letter-entry P03 | 60 | 3 tasks | 3 files |
 | Phase 05-drag-and-drop P01 | 4 | 2 tasks | 4 files |
 | Phase 05-drag-and-drop P01 | 4 | 3 tasks | 4 files |
+| Phase 05-drag-and-drop P02 | 90 | 4 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -107,6 +108,8 @@ Recent decisions affecting current work:
 - [Phase 05-drag-and-drop]: compose-dnd API corrections: ghost param is draggableContent; content is trailing lambda with DraggableItemScope (isDragging via this.isDragging); dropTarget uses onDragEnter/onDragExit/onDrop (no onDragHover); data via DraggedItemState.data
 - [Phase 05-drag-and-drop]: detekt LongParameterList ignoreAnnotated Composable: Compose functions routinely exceed 6 params; suppression is idiomatic and matches existing FunctionNaming exemption
 - [Phase 05-drag-and-drop]: DraggableTile extracted private composable: TileGrid hit detekt LongMethod at 87 lines (threshold 60); extraction to DraggableTile gives clean single responsibility and passes lint
+- [Phase 05-drag-and-drop]: dropAnimationSpec = snap() on DraggableItem: default compose-dnd drop animation caused ghost-overlay flicker after swap; snap() eliminates it
+- [Phase 05-drag-and-drop]: keyboardController.show() added to LaunchedEffect alongside requestFocus(): keyboard was not opening automatically on grid creation, breaking the fast letter-entry flow
 
 ### Pending Todos
 
@@ -120,8 +123,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-07T20:50:27.763Z
-Stopped at: Paused at 05-02 Task 4 checkpoint — awaiting device verification
+Last session: 2026-06-08T07:13:55.783Z
+Stopped at: Completed 05-drag-and-drop 05-02-PLAN.md — Phase 5 fully complete, INTERACT-01 device-verified
 Resume file: None
 
 ### Quick Tasks Completed

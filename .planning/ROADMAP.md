@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: State Model** - ViewModel, tile data model, and MVI architecture — no UI (completed 2026-05-31)
 - [ ] **Phase 3: Grid Rendering** - Static Compose grid driven by ViewModel state, including word-length input
 - [x] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss (completed 2026-06-07)
-- [ ] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics
+- [x] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics (completed 2026-06-08)
 - [ ] **Phase 6: Fix / Unfix** - Long-press gesture to fix/unfix tiles with fixed-tile drag guard
 - [ ] **Phase 7: Polish** - Font scaling, 48dp touch targets, dark mode, orientation retention
 
@@ -84,10 +84,10 @@ Plans:
   1. Dragging a tile from one slot and dropping it onto another slot swaps the two tiles (neither tile is lost or duplicated)
   2. Dragging a tile from one word's row and dropping it into a different word's row completes successfully with correct swap
   3. The tile being dragged is visually elevated or highlighted during the drag gesture
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 05-01-PLAN.md — Wave 0: add compose-dnd 0.5.0 dependency, write RED TileCardDragStateTest + TileGridDragTest, run compose-dnd spike to decide implementation path (human-verify)
-- [ ] 05-02-PLAN.md — Wave 1 GREEN: TileCard isDragging/isDropTarget states, resolveSwap dispatch, drag gesture layer (ghost + hover + SwapTiles), device verify
+- [x] 05-02-PLAN.md — Wave 1 GREEN: TileCard isDragging/isDropTarget states, resolveSwap dispatch, drag gesture layer (ghost + hover + SwapTiles), device verify
 **UI hint**: yes
 
 ### Phase 6: Fix / Unfix
@@ -124,6 +124,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 2. State Model | 2/2 | Complete   | 2026-05-31 |
 | 3. Grid Rendering | 1/3 | In Progress|  |
 | 4. Letter Entry | 3/3 | Complete   | 2026-06-07 |
-| 5. Drag and Drop | 1/2 | In Progress|  |
+| 5. Drag and Drop | 2/2 | Complete   | 2026-06-08 |
 | 6. Fix / Unfix | 0/? | Not started | - |
 | 7. Polish | 0/? | Not started | - |

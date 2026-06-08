@@ -31,6 +31,7 @@ key-files:
   modified:
     - app/src/main/kotlin/com/example/xwordhelper/ui/TileCard.kt
     - app/src/main/kotlin/com/example/xwordhelper/ui/GridScreen.kt
+    - app/src/test/kotlin/com/example/xwordhelper/ui/GridScreenTest.kt
     - config/detekt/detekt.yml
 
 key-decisions:
@@ -38,6 +39,8 @@ key-decisions:
   - "DraggableTile extracted as private composable: detekt LongMethod fired at 87 lines (threshold 60); extraction brings TileGrid to ~45 lines and gives DraggableTile a clear single responsibility"
   - "GHOST_SCALE as const val Float (not val Dp): detekt MayBeConst requires primitives to be const; GHOST_SHADOW_ELEVATION_DP stays as val because .dp extension is not a compile-time constant"
   - "draggingFromIndex tracked but only used to reset on drop/cancel — isDragging from DraggableItemScope is the per-tile truth; draggingFromIndex is the shared state for reset logic"
+  - "dropAnimationSpec = snap() on DraggableItem: default compose-dnd drop animation caused ghost-overlay flicker after swap; snap() eliminates it"
+  - "keyboardController.show() added to LaunchedEffect alongside requestFocus(): keyboard was not opening automatically on grid creation, breaking the fast letter-entry flow"
 
 patterns-established:
   - "resolveSwap(from, to, onSwap): null-safe swap dispatch extracted to pure helper for unit testability without gesture infrastructure"
@@ -45,21 +48,21 @@ patterns-established:
 
 requirements-completed: [INTERACT-01]
 
-duration: ~5min
-completed: 2026-06-07
+duration: ~90min
+completed: 2026-06-08
 ---
 
 # Phase 5 Plan 02: Drag-and-Drop Gesture Layer Summary
 
-**compose-dnd drag layer wired onto TileGrid — long-press lifts tile as 1.1x ghost, hover target shows secondary border, drop dispatches GridIntent.SwapTiles via resolveSwap, cross-word swap works; all Phase 5 unit tests GREEN**
+**compose-dnd drag layer wired onto TileGrid — long-press lifts tile as 1.1x ghost with 4dp shadow, hover target shows secondary border, drop dispatches GridIntent.SwapTiles via resolveSwap, all six INTERACT-01 behaviors device-verified including cross-word swap, ghost placeholder, cancel, and unbroken tap-to-cursor**
 
 ## Performance
 
-- **Duration:** ~5 min
+- **Duration:** ~90 min
 - **Started:** 2026-06-07T20:43:38Z
-- **Completed:** 2026-06-07 (Tasks 1-3; Task 4 awaiting device verification)
-- **Tasks:** 3 of 4 automated complete (Task 4 is human-verify checkpoint)
-- **Files modified:** 3
+- **Completed:** 2026-06-08T08:10:00Z
+- **Tasks:** 4 of 4 complete
+- **Files modified:** 4
 
 ## Accomplishments
 
@@ -67,18 +70,20 @@ completed: 2026-06-07
 - `resolveSwap(from, to, onSwap)` pure helper added to `GridScreen.kt`: fires exactly once for valid distinct pair, skips null and self-drop; `TileGridDragTest` all 3 tests GREEN
 - Drag gesture layer wired onto `TileGrid`: `DragAndDropContainer` wraps grid, each tile is a `DraggableItem` with `draggableContent` ghost (1.1x scale + 4dp shadow), `dropTarget` modifier triggers hover/drop callbacks; `onSwap` threaded from `GridScreen` → `viewModel.handleIntent(GridIntent.SwapTiles)`; local drag state (not in GridUiState, MVI boundary preserved)
 - `DraggableTile` extracted as private composable to satisfy detekt `LongMethod` threshold
+- Device verification PASS: all 6 INTERACT-01 behaviors confirmed; two UX bugs fixed during verification (snap animation, auto-keyboard)
 
 ## Task Commits
 
 1. **Task 1: Add isDragging / isDropTarget visual states to TileCard** - `330c566` (feat)
 2. **Task 2: Implement resolveSwap dispatch helper** - `0c03ab3` (feat)
 3. **Task 3: Wire drag gesture layer onto TileGrid** - `2f30b84` (feat)
-4. **Task 4: Device verification** — awaiting human approval
+4. **Task 4: Device verify + bug fixes (snap animation, auto-keyboard)** - `ffeee05` (fix)
 
 ## Files Created/Modified
 
 - `app/src/main/kotlin/com/example/xwordhelper/ui/TileCard.kt` - Added `isDragging`, `isDropTarget` params, `DROP_TARGET_MARKER`, `when` border/bg logic, conditional letter rendering
-- `app/src/main/kotlin/com/example/xwordhelper/ui/GridScreen.kt` - Added `resolveSwap`, `onSwap` threading, `DragAndDropContainer`/`DraggableItem`/`dropTarget` drag layer, `DraggableTile` composable, ghost `graphicsLayer`
+- `app/src/main/kotlin/com/example/xwordhelper/ui/GridScreen.kt` - Added `resolveSwap`, `onSwap` threading, `DragAndDropContainer`/`DraggableItem`/`dropTarget` drag layer, `DraggableTile` composable, ghost `graphicsLayer`, `snap()` drop animation, `keyboardController.show()`
+- `app/src/test/kotlin/com/example/xwordhelper/ui/GridScreenTest.kt` - Added integration test: `afterSubmittingWordLengthsCursorIsAtTileZeroWithoutTileInteraction`
 - `config/detekt/detekt.yml` - Added `LongParameterList` `ignoreAnnotated: [Composable]`
 
 ## Decisions Made
@@ -117,8 +122,26 @@ completed: 2026-06-07
 
 ---
 
-**Total deviations:** 3 auto-fixed (1 compile unblock, 1 detekt config, 1 detekt violations)
-**Impact on plan:** All necessary for compilation, lint compliance, and idiomatic Compose. No scope creep.
+**4. [Rule 1 - Bug] snap() drop animation eliminates ghost flicker after swap**
+- **Found during:** Task 4 (device verification)
+- **Issue:** After a swap completed, the compose-dnd ghost briefly animated back to its source position as an overlay on top of the already-rendered swapped tiles — visible flicker
+- **Fix:** Added `dropAnimationSpec = snap()` to `DraggableItem` so the ghost disappears instantly on drop
+- **Files modified:** `app/src/main/kotlin/com/example/xwordhelper/ui/GridScreen.kt`
+- **Verification:** Device re-test confirmed flicker eliminated; unit suite still GREEN
+- **Committed in:** `ffeee05`
+
+**5. [Rule 1 - Bug] keyboardController.show() for automatic keyboard on grid creation**
+- **Found during:** Task 4 (device verification)
+- **Issue:** Keyboard did not open automatically when the grid appeared — user had to tap a tile first, breaking the fast "4,enter,c,a,t,s" entry flow
+- **Fix:** Added `keyboardController.show()` to the existing `LaunchedEffect` that also calls `requestFocus()`
+- **Files modified:** `app/src/main/kotlin/com/example/xwordhelper/ui/GridScreen.kt`, `app/src/test/kotlin/com/example/xwordhelper/ui/GridScreenTest.kt` (integration test added)
+- **Verification:** Integration test `afterSubmittingWordLengthsCursorIsAtTileZeroWithoutTileInteraction` passes; device confirmed keyboard opens without tile tap
+- **Committed in:** `ffeee05`
+
+---
+
+**Total deviations:** 5 auto-fixed (1 compile unblock, 1 detekt config, 1 detekt violations, 2 UX bugs from device verification)
+**Impact on plan:** All fixes necessary for correctness, lint compliance, and smooth UX. No scope creep.
 
 ## Issues Encountered
 
@@ -131,13 +154,18 @@ None — all production code is wired. Drag dispatches real `GridIntent.SwapTile
 
 ## Device Verification (Task 4)
 
-Awaiting human device verification of:
-1. Same-word swap
-2. Cross-word swap
-3. Ghost follows finger (1.1x + shadow; source slot shows empty placeholder)
-4. Hover border (secondary color) on tile under finger
-5. Cancel on release over empty space
-6. Single tap still moves cursor (Phase 4 not broken)
+All 6 INTERACT-01 behaviors verified on device (2026-06-08):
+
+| # | Behavior | Result |
+|---|----------|--------|
+| 1 | Same-word swap: letters swap without loss | PASS |
+| 2 | Cross-word swap: tiles swap across word rows | PASS |
+| 3 | Ghost + source placeholder: ghost follows finger, source slot goes empty | PASS |
+| 4 | Hover border: secondary-color border appears on target tile during drag | PASS |
+| 5 | Cancel (drop on empty space): tile returns unchanged | PASS |
+| 6 | Tap still works: cursor moves, keyboard appears | PASS |
+
+Two UX issues were found and fixed during this session (snap animation flicker, missing auto-keyboard) — see Deviations above.
 
 ## Next Phase Readiness
 
@@ -148,4 +176,4 @@ Awaiting human device verification of:
 
 ---
 *Phase: 05-drag-and-drop*
-*Completed: 2026-06-07*
+*Completed: 2026-06-08*
