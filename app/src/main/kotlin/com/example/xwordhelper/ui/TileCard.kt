@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -44,11 +45,11 @@ private fun Modifier.doubleTapDetector(onDoubleTap: () -> Unit): Modifier =
 
 private suspend fun PointerInputScope.detectDoubleTap(onDoubleTap: () -> Unit) {
     awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false)
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
         val secondDown =
             withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
-                waitForUpOrCancellation()
-                awaitFirstDown(requireUnconsumed = false)
+                waitForUpOrCancellation(pass = PointerEventPass.Final)
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
             }
         if (secondDown != null) {
             secondDown.consume()
