@@ -34,9 +34,13 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - [x] User can type a string of letters that fills tile slots left-to-right across the grid — Validated in Phase 4: letter-entry (ENTRY-01)
 - [x] Virtual keyboard auto-dismisses after the last tile slot is filled — Validated in Phase 4: letter-entry (ENTRY-02)
 
+### Validated (Phase 5)
+
+- [x] User can drag any tile to any slot across any word; tiles swap positions on drop (INTERACT-01) — Validated in Phase 5: drag-and-drop
+
 ### Active
 
-- [ ] User can drag tiles freely between any slot across all words
+- [ ] User can fix a tile (long press or double tap) — tile turns light green and cannot be moved
 - [ ] User can fix a tile (long press or double tap) — tile turns light green and cannot be moved
 - [ ] User can unfix a tile by repeating the fix gesture
 - [ ] App works entirely offline with no external API calls
