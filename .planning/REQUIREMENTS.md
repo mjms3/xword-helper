@@ -25,8 +25,8 @@
 ### Tile Interaction
 
 - [x] **INTERACT-01**: User can drag any tile to any slot across any word; on drop, the tile swaps positions with the tile at the target slot (swap semantics, not push-shift)
-- [ ] **INTERACT-02**: User can long-press an unfixed tile to fix it; the tile turns light green and cannot be dragged
-- [ ] **INTERACT-03**: User can long-press a fixed tile to unfix it; the tile returns to its default appearance and becomes draggable again
+- [x] **INTERACT-02**: User can long-press an unfixed tile to fix it; the tile turns light green and cannot be dragged
+- [x] **INTERACT-03**: User can long-press a fixed tile to unfix it; the tile returns to its default appearance and becomes draggable again
 
 ### Reliability
 
@@ -82,8 +82,8 @@
 | ENTRY-01 | Phase 4 | Complete |
 | ENTRY-02 | Phase 4 | Pending |
 | INTERACT-01 | Phase 5 | Complete |
-| INTERACT-02 | Phase 6 | Pending |
-| INTERACT-03 | Phase 6 | Pending |
+| INTERACT-02 | Phase 6 | Complete |
+| INTERACT-03 | Phase 6 | Complete |
 | RELY-01 | Phase 7 | Pending |
 | RELY-02 | Phase 7 | Pending |
 | APPEAR-01 | Phase 7 | Pending |

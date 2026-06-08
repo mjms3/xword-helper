@@ -100,7 +100,7 @@ Plans:
   3. Dragging an unfixed tile and dropping it onto a fixed tile leaves the fixed tile in place (the swap is rejected)
 **Plans:** 1 plan
 Plans:
-- [ ] 06-01-PLAN.md — Wave 1: double-tap fix/unfix gesture (onDoubleTap on TileCard + GridScreen wiring), DraggableItem enabled=!isFixed drag guard, TileDoubleTapTest (RED→GREEN), device verify
+- [x] 06-01-PLAN.md — Wave 1: double-tap fix/unfix gesture (onDoubleTap on TileCard + GridScreen wiring), DraggableItem enabled=!isFixed drag guard, TileDoubleTapTest (RED→GREEN), device verify
 **UI hint**: yes
 
 ### Phase 7: Polish
