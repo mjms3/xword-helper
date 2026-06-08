@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 3: Grid Rendering** - Static Compose grid driven by ViewModel state, including word-length input
 - [x] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss (completed 2026-06-07)
 - [x] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics (completed 2026-06-08)
-- [ ] **Phase 6: Fix / Unfix** - Long-press gesture to fix/unfix tiles with fixed-tile drag guard
+- [x] **Phase 6: Fix / Unfix** - Long-press gesture to fix/unfix tiles with fixed-tile drag guard (completed 2026-06-08)
 - [ ] **Phase 7: Polish** - Font scaling, 48dp touch targets, dark mode, orientation retention
 
 ## Phase Details
@@ -98,7 +98,7 @@ Plans:
   1. Long-pressing an unfixed tile turns it light green and subsequent drag attempts on that tile have no effect
   2. Long-pressing a fixed (light green) tile returns it to its default appearance and makes it draggable again
   3. Dragging an unfixed tile and dropping it onto a fixed tile leaves the fixed tile in place (the swap is rejected)
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 Plans:
 - [x] 06-01-PLAN.md — Wave 1: double-tap fix/unfix gesture (onDoubleTap on TileCard + GridScreen wiring), DraggableItem enabled=!isFixed drag guard, TileDoubleTapTest (RED→GREEN), device verify
 **UI hint**: yes
@@ -127,5 +127,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 3. Grid Rendering | 1/3 | In Progress|  |
 | 4. Letter Entry | 3/3 | Complete   | 2026-06-07 |
 | 5. Drag and Drop | 2/2 | Complete   | 2026-06-08 |
-| 6. Fix / Unfix | 0/1 | Not started | - |
+| 6. Fix / Unfix | 1/1 | Complete   | 2026-06-08 |
 | 7. Polish | 0/? | Not started | - |

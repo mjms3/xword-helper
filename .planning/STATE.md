@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Phase 6 Plan 01 automated tasks complete; Task 3 checkpoint awaiting device verification
-last_updated: "2026-06-08T08:22:18.556Z"
+stopped_at: Completed 06-01-PLAN.md — Phase 6 complete; ready for Phase 7 Polish
+last_updated: "2026-06-08T12:52:39.603Z"
 last_activity: 2026-06-08
 progress:
   total_phases: 7
@@ -68,6 +68,7 @@ Progress: [████░░░░░░] 40%
 | Phase 05-drag-and-drop P01 | 4 | 3 tasks | 4 files |
 | Phase 05-drag-and-drop P02 | 90 | 4 tasks | 4 files |
 | Phase 06-fix-unfix P01 | 12 | 2 tasks | 3 files |
+| Phase 06-fix-unfix P01 | 12 | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -113,6 +114,7 @@ Recent decisions affecting current work:
 - [Phase 05-drag-and-drop]: keyboardController.show() added to LaunchedEffect alongside requestFocus(): keyboard was not opening automatically on grid creation, breaking the fast letter-entry flow
 - [Phase 06-fix-unfix]: awaitEachGesture over detectTapGestures/combinedClickable: both alternatives delay single-tap in Robolectric; awaitEachGesture tracks double-tap passively without consuming first tap
 - [Phase 06-fix-unfix]: doubleTapDetector extracted as private Modifier extension to satisfy detekt LongMethod(60 line) threshold
+- [Phase 06-fix-unfix]: detectTapGestures(onDoubleTap) + PointerEventPass.Final chosen over awaitEachGesture: device testing revealed compose-dnd event interference with awaitEachGesture; PointerEventPass.Final receives events after compose-dnd processes them, resolving interference without blocking .clickable
 
 ### Pending Todos
 
@@ -126,8 +128,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-08T08:22:18.554Z
-Stopped at: Phase 6 Plan 01 automated tasks complete; Task 3 checkpoint awaiting device verification
+Last session: 2026-06-08T12:52:39.600Z
+Stopped at: Completed 06-01-PLAN.md — Phase 6 complete; ready for Phase 7 Polish
 Resume file: None
 
 ### Quick Tasks Completed

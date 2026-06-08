@@ -58,7 +58,7 @@ completed: 2026-06-08
 - **Duration:** ~12 min
 - **Started:** 2026-06-08T08:09:06Z
 - **Completed:** 2026-06-08T08:21:14Z
-- **Tasks:** 2 automated (Task 3 = device verification, awaiting human confirm)
+- **Tasks:** 3 (2 automated + 1 device verification)
 - **Files modified:** 3
 
 ## Accomplishments
@@ -71,8 +71,8 @@ completed: 2026-06-08
 
 1. **Task 1: TDD RED — TileDoubleTapTest (fails to compile)** - `d315df2` (test)
 2. **Task 2: TDD GREEN — onDoubleTap wired, enabled guard, all tests pass** - `53198f0` (feat)
-
-_Note: Task 3 (device verification checkpoint) is blocking human-verify — no commit._
+2b. **Fix: switch to detectTapGestures / PointerEventPass.Final** - `13899f3` (fix)
+3. **Task 3: Device verification** - approved by user (no code commit — verification only)
 
 ## Files Created/Modified
 - `app/src/test/kotlin/com/example/xwordhelper/ui/TileDoubleTapTest.kt` - 4 Robolectric tests for double-tap dispatch and rejection invariants
@@ -121,12 +121,22 @@ _Note: Task 3 (device verification checkpoint) is blocking human-verify — no c
 None - no external service configuration required.
 
 ## Next Phase Readiness
-- INTERACT-02 and INTERACT-03 automated tests pass; device verification (Task 3 checkpoint) still pending
-- When Task 3 approved: Phase 6 complete; ready for Phase 7 (Polish)
+- INTERACT-02 and INTERACT-03 complete — device-verified; all 8 verification steps passed
+- Phase 6 complete; ready for Phase 7 (Polish)
 - GridViewModel.handleToggleFixed and handleSwapTiles are unchanged — all Phase 2 tests still pass
 
 ## Known Stubs
 None — all data flows are wired. `onDoubleTap` dispatches to real `GridViewModel.handleIntent(GridIntent.ToggleFixed(flatIndex))`.
+
+## Self-Check: PASSED
+
+- `app/src/test/kotlin/com/example/xwordhelper/ui/TileDoubleTapTest.kt` — FOUND
+- `app/src/main/kotlin/com/example/xwordhelper/ui/TileCard.kt` — FOUND
+- `app/src/main/kotlin/com/example/xwordhelper/ui/GridScreen.kt` — FOUND
+- Commit d315df2 — FOUND
+- Commit 53198f0 — FOUND
+- Commit 13899f3 — FOUND
+- Full test suite: BUILD SUCCESSFUL (28 tasks, 0 failures)
 
 ---
 *Phase: 06-fix-unfix*
