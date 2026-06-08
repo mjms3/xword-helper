@@ -97,6 +97,9 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
         onSwap = { from, to ->
             viewModel.handleIntent(GridIntent.SwapTiles(from, to))
         },
+        onDoubleTap = { flatIndex ->
+            viewModel.handleIntent(GridIntent.ToggleFixed(flatIndex))
+        },
         tileInput = {
             TileGridInput(
                 tiles = uiState.tiles,
@@ -118,6 +121,7 @@ internal fun GridScreenContent(
     cursorIndex: Int = 0,
     onTileTap: (Int) -> Unit = {},
     onSwap: (Int, Int) -> Unit = { _, _ -> },
+    onDoubleTap: (Int) -> Unit = {},
     tileInput: @Composable () -> Unit = {},
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -144,7 +148,13 @@ internal fun GridScreenContent(
         Column {
             WordLengthInput(onSubmit = onWordLengthsSubmitted)
             Spacer(modifier = Modifier.height(INPUT_BELOW_SPACING))
-            TileGrid(uiState = uiState, cursorIndex = cursorIndex, onTileTap = onTileTap, onSwap = onSwap)
+            TileGrid(
+                uiState = uiState,
+                cursorIndex = cursorIndex,
+                onTileTap = onTileTap,
+                onSwap = onSwap,
+                onDoubleTap = onDoubleTap,
+            )
         }
     }
 }
@@ -155,6 +165,7 @@ private fun TileGrid(
     cursorIndex: Int,
     onTileTap: (Int) -> Unit,
     onSwap: (Int, Int) -> Unit,
+    onDoubleTap: (Int) -> Unit,
 ) {
     if (uiState.wordRanges.isEmpty()) return
 
@@ -187,6 +198,7 @@ private fun TileGrid(
                                 dragState = dragState,
                                 onTileTap = onTileTap,
                                 onSwap = onSwap,
+                                onDoubleTap = onDoubleTap,
                                 onDragStarted = { draggingFromIndex = flatIndex },
                                 onHoverEnter = { hoverTargetIndex = flatIndex },
                                 onHoverExit = { if (hoverTargetIndex == flatIndex) hoverTargetIndex = null },
@@ -213,6 +225,7 @@ private fun DraggableTile(
     dragState: DragAndDropState<Int>,
     onTileTap: (Int) -> Unit,
     onSwap: (Int, Int) -> Unit,
+    onDoubleTap: (Int) -> Unit,
     onDragStarted: () -> Unit,
     onHoverEnter: () -> Unit,
     onHoverExit: () -> Unit,
@@ -222,6 +235,7 @@ private fun DraggableTile(
         state = dragState,
         key = flatIndex,
         data = flatIndex,
+        enabled = !tile.isFixed,
         dropAnimationSpec = snap(),
         draggableContent = {
             Box(
@@ -263,6 +277,7 @@ private fun DraggableTile(
                 isDragging = isThisTileDragging,
                 isDropTarget = flatIndex == hoverTargetIndex,
                 onClick = { onTileTap(flatIndex) },
+                onDoubleTap = { onDoubleTap(flatIndex) },
             )
         }
     }

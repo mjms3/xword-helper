@@ -5,6 +5,9 @@ package com.example.xwordhelper.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +37,26 @@ private const val UNFIXED_TILE_MARKER = "unfixed"
 private const val ACTIVE_TILE_MARKER = "active_tile"
 private const val DROP_TARGET_MARKER = "drop_target"
 
+private fun Modifier.doubleTapDetector(onDoubleTap: () -> Unit): Modifier =
+    pointerInput(onDoubleTap) {
+        detectDoubleTap(onDoubleTap)
+    }
+
+private suspend fun PointerInputScope.detectDoubleTap(onDoubleTap: () -> Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        val secondDown =
+            withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
+                waitForUpOrCancellation()
+                awaitFirstDown(requireUnconsumed = false)
+            }
+        if (secondDown != null) {
+            secondDown.consume()
+            onDoubleTap()
+        }
+    }
+}
+
 @Composable
 fun TileCard(
     tile: Tile,
@@ -41,9 +66,9 @@ fun TileCard(
     isDragging: Boolean = false,
     isDropTarget: Boolean = false,
     onClick: () -> Unit = {},
+    onDoubleTap: () -> Unit = {},
 ) {
     val marker = if (tile.isFixed) FIXED_TILE_MARKER else UNFIXED_TILE_MARKER
-
     val (borderColor, borderWidth) =
         when {
             isDragging -> Pair(MaterialTheme.colorScheme.primary, CURSOR_BORDER_WIDTH)
@@ -57,7 +82,6 @@ fun TileCard(
             tile.isFixed -> FixedTileGreen
             else -> Color.Transparent
         }
-    val showLetter = !isDragging
 
     Box(
         modifier =
@@ -68,22 +92,19 @@ fun TileCard(
                 .background(color = backgroundColor, shape = TILE_CORNER_RADIUS)
                 .border(width = borderWidth, color = borderColor, shape = TILE_CORNER_RADIUS),
     ) {
-        if (isActive) {
-            Box(modifier = Modifier.testTag(ACTIVE_TILE_MARKER))
-        }
-        if (isDropTarget) {
-            Box(modifier = Modifier.testTag(DROP_TARGET_MARKER))
-        }
+        if (isActive) Box(modifier = Modifier.testTag(ACTIVE_TILE_MARKER))
+        if (isDropTarget) Box(modifier = Modifier.testTag(DROP_TARGET_MARKER))
         Box(
             modifier =
                 Modifier
                     .size(size)
                     .testTag("tile_${tile.id}")
-                    .clickable(onClick = onClick),
+                    .clickable(onClick = onClick)
+                    .doubleTapDetector(onDoubleTap),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = if (showLetter) tile.letter?.toString() ?: "" else "",
+                text = if (!isDragging) tile.letter?.toString() ?: "" else "",
                 style =
                     MaterialTheme.typography.titleLarge.copy(
                         fontSize = 20.sp,
