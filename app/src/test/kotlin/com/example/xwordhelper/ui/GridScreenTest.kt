@@ -181,6 +181,17 @@ class GridScreenTest {
     }
 
     @Test
+    fun afterSubmittingWordLengthsCursorIsAtTileZeroWithoutTileInteraction() {
+        composeTestRule.setContent {
+            GridScreen()
+        }
+        composeTestRule.onAllNodesWithTag("active_tile").assertCountEquals(0)
+        composeTestRule.onNodeWithTag("word_length_input").performTextInput("4")
+        composeTestRule.onNodeWithTag("word_length_input").performImeAction()
+        composeTestRule.onAllNodesWithTag("active_tile").assertCountEquals(1)
+    }
+
+    @Test
     fun backgroundTapDoesNotTriggerTileTapCallback() {
         var tileTapCount = 0
         composeTestRule.setContent {

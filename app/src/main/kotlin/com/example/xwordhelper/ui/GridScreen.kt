@@ -2,6 +2,7 @@
 
 package com.example.xwordhelper.ui
 
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +76,7 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
     LaunchedEffect(uiState.tiles.isNotEmpty()) {
         if (uiState.tiles.isNotEmpty()) {
             focusRequester.requestFocus()
+            keyboardController?.show()
         }
     }
 
@@ -220,6 +222,7 @@ private fun DraggableTile(
         state = dragState,
         key = flatIndex,
         data = flatIndex,
+        dropAnimationSpec = snap(),
         draggableContent = {
             Box(
                 modifier =
