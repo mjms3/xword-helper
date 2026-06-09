@@ -140,7 +140,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 **Plans:** 7 plans
 
 Plans:
-- [ ] 08-01-PLAN.md — Wave 1: data layer (KSP + Room + DataStore + kotlinx-serialization, SessionEntity, SessionDao, TileListConverter, AppDatabase, SessionRepository, SettingsRepository)
+- [x] 08-01-PLAN.md — Wave 1: data layer (KSP + Room + DataStore + kotlinx-serialization, SessionEntity, SessionDao, TileListConverter, AppDatabase, SessionRepository, SettingsRepository)
 - [ ] 08-02-PLAN.md — Wave 2: RED test scaffolds (FakeSessionRepository, SessionDaoTest, SettingsRepositoryTest, SessionIntentsTest, HistoryBottomSheetTest)
 - [ ] 08-03-PLAN.md — Wave 3: GREEN ViewModel (SwitchSession + DeleteSession intents, SettingsRepositoryContract, GridViewModel session support)
 - [ ] 08-04-PLAN.md — Wave 4: GridScreen Scaffold + CenterAlignedTopAppBar + bottom sheet/dialog show-state wiring

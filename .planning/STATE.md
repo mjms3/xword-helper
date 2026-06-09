@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 8 context gathered
-last_updated: "2026-06-09T11:03:37.457Z"
+stopped_at: "Completed 08-01-PLAN.md"
+last_updated: "2026-06-09T20:59:53Z"
 last_activity: 2026-06-09
 progress:
   total_phases: 8
   completed_phases: 7
-  total_plans: 17
-  completed_plans: 17
-  percent: 40
+  total_plans: 24
+  completed_plans: 18
+  percent: 44
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 07 — polish
+**Current focus:** Phase 08 — session-history
 
 ## Current Position
 
-Phase: 07
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-09
+Phase: 08 (session-history) — EXECUTING
+Plan: 2 of 7
+Status: Plan 01 complete
+Last activity: 2026-06-09 -- Phase 08 plan 01 complete
 
-Progress: [████░░░░░░] 40%
+Progress: [████░░░░░░] 44%
 
 ## Performance Metrics
 
@@ -124,6 +124,10 @@ Recent decisions affecting current work:
 - [Phase 07-polish]: fontSize: TextUnit made required (no default) per D-07; GridScreen computes (tileSizeDp * 0.5f).sp clamped 10sp–22sp and passes down
 - [Phase 07-polish]: XwordHelperThemeTest single-setContent toggle pattern: use mutableStateOf + runOnIdle/waitForIdle instead of calling setContent twice (Robolectric throws IllegalStateException on duplicate setContent)
 - [Phase 07-polish]: minimumInteractiveComponentSize() placed before .size() in modifier chain per Pitfall 3 — order matters for constraint expansion
+- [Phase 08-01]: KSP 2.3.0 + AGP 9.2.0 requires android.builtInKotlin=false and android.newDsl=false; standalone kotlin-android plugin bridges incompatibility (both flags deprecated, removed in AGP 10.0)
+- [Phase 08-01]: Single SessionEntity with tilesJson JSON column (not parent/child table); tiles always read/written as a unit
+- [Phase 08-01]: SessionRepository has 5 methods including getOldestSession() for drop-oldest-on-cap logic; RoomSessionRepository delegates to SessionDao
+- [Phase 08-01]: preferencesDataStore delegate declared at top level in AppPreferences.kt (not inside a class) per Pitfall 4 to avoid multiple DataStore instances
 
 ### Roadmap Evolution
 
@@ -141,9 +145,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T11:03:37.454Z
-Stopped at: Phase 8 context gathered
-Resume file: .planning/phases/08-session-history/08-CONTEXT.md
+Last session: 2026-06-09T20:59:53Z
+Stopped at: Completed 08-01-PLAN.md
+Resume file: .planning/phases/08-session-history/08-01-SUMMARY.md
 
 ### Quick Tasks Completed
 
