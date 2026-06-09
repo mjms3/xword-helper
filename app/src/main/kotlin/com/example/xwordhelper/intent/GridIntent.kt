@@ -24,4 +24,6 @@ sealed class GridIntent {
     ) : GridIntent()
 
     data object Backspace : GridIntent()
+
+    data object ClearKeyboardRequested : GridIntent()
 }

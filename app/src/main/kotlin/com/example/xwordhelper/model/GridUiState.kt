@@ -5,4 +5,5 @@ data class GridUiState(
     val wordRanges: List<IntRange> = emptyList(),
     val wordLengths: List<Int> = emptyList(),
     val cursorIndex: Int = 0,
+    val keyboardRequested: Boolean = false,
 )

@@ -27,6 +27,7 @@ class GridViewModel : ViewModel() {
             is GridIntent.ToggleFixed -> handleToggleFixed(state, intent.index)
             is GridIntent.MoveCursor -> handleMoveCursor(state, intent.index)
             is GridIntent.Backspace -> handleBackspace(state)
+            is GridIntent.ClearKeyboardRequested -> state.copy(keyboardRequested = false)
         }
 
     private fun handleSetWordLengths(lengths: List<Int>): GridUiState {
