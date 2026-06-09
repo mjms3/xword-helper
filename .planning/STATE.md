@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 07-polish-01-PLAN.md
-last_updated: "2026-06-09T05:54:47.956Z"
+stopped_at: Completed 07-polish-03-PLAN.md
+last_updated: "2026-06-09T05:58:29.690Z"
 last_activity: 2026-06-09
 progress:
   total_phases: 7
   completed_phases: 6
-  total_plans: 17
-  completed_plans: 15
+  total_plans: 14
+  completed_plans: 16
   percent: 40
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 07 (polish) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-06-09
 
@@ -70,6 +70,7 @@ Progress: [████░░░░░░] 40%
 | Phase 06-fix-unfix P01 | 12 | 2 tasks | 3 files |
 | Phase 06-fix-unfix P01 | 12 | 3 tasks | 3 files |
 | Phase 07-polish P01 | 3 | 3 tasks | 8 files |
+| Phase 07-polish P03 | 1 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -118,6 +119,8 @@ Recent decisions affecting current work:
 - [Phase 06-fix-unfix]: detectTapGestures(onDoubleTap) + PointerEventPass.Final chosen over awaitEachGesture: device testing revealed compose-dnd event interference with awaitEachGesture; PointerEventPass.Final receives events after compose-dnd processes them, resolving interference without blocking .clickable
 - [Phase 07-polish]: ManifestPermissionsTest passes immediately (RELY-02 is regression guard); XwordHelperThemeTest and TileCardFontScaleTest are intentionally compile-blocking RED until plans 02/03
 - [Phase 07-polish]: ClearKeyboardRequested added as no-op flag reset to keep sealed when exhaustive without implementing show-keyboard behavior (plan 04 adds the true-setting logic in handleSetWordLengths)
+- [Phase 07-polish]: fontSize made required (no default) so compiler catches missing ghost call site in DraggableTile at compile time (Pitfall 4)
+- [Phase 07-polish]: minimumInteractiveComponentSize() placed before .size() in modifier chain per Pitfall 3 — order matters for constraint expansion
 
 ### Pending Todos
 
@@ -131,8 +134,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T05:54:47.954Z
-Stopped at: Completed 07-polish-01-PLAN.md
+Last session: 2026-06-09T05:58:29.688Z
+Stopped at: Completed 07-polish-03-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed
