@@ -33,7 +33,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.xwordhelper.intent.GridIntent
@@ -231,6 +233,7 @@ private fun DraggableTile(
     onHoverExit: () -> Unit,
     onDropped: () -> Unit,
 ) {
+    val fontSize: TextUnit = (tileSizeDp.value * 0.5f).coerceIn(10f, 22f).sp
     DraggableItem(
         state = dragState,
         key = flatIndex,
@@ -249,7 +252,7 @@ private fun DraggableTile(
                             clip = false
                         },
             ) {
-                TileCard(tile = tile, size = tileSizeDp)
+                TileCard(tile = tile, size = tileSizeDp, fontSize = fontSize)
             }
         },
     ) {
@@ -273,6 +276,7 @@ private fun DraggableTile(
             TileCard(
                 tile = tile,
                 size = tileSizeDp,
+                fontSize = fontSize,
                 isActive = flatIndex == cursorIndex,
                 isDragging = isThisTileDragging,
                 isDropTarget = flatIndex == hoverTargetIndex,

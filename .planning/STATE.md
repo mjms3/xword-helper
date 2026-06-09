@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 07-polish-02-PLAN.md
+stopped_at: Completed 07-polish-03-PLAN.md
 last_updated: "2026-06-09T06:02:46.464Z"
 last_activity: 2026-06-09
 progress:
@@ -71,6 +71,7 @@ Progress: [████░░░░░░] 40%
 | Phase 06-fix-unfix P01 | 12 | 3 tasks | 3 files |
 | Phase 07-polish P01 | 3 | 3 tasks | 8 files |
 | Phase 07-polish P02 | 5 | 2 tasks | 9 files |
+| Phase 07-polish P03 | 1 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -120,8 +121,9 @@ Recent decisions affecting current work:
 - [Phase 07-polish]: ManifestPermissionsTest passes immediately (RELY-02 is regression guard); XwordHelperThemeTest and TileCardFontScaleTest are intentionally compile-blocking RED until plans 02/03
 - [Phase 07-polish]: ClearKeyboardRequested added as no-op flag reset to keep sealed when exhaustive without implementing show-keyboard behavior (plan 04 adds the true-setting logic in handleSetWordLengths)
 - [Phase 07-polish]: AppCompat DayNight fallback: Theme.Material3.DayNight.NoActionBar XML style not available without explicit deps; appcompat:1.7.0 added, Theme.AppCompat.DayNight.NoActionBar used instead
-- [Phase 07-polish]: fontSize: TextUnit added to TileCard with default 20.sp to unblock TileCardFontScaleTest; plan 03 passes computed value from TileGrid
+- [Phase 07-polish]: fontSize: TextUnit made required (no default) per D-07; GridScreen computes (tileSizeDp * 0.5f).sp clamped 10sp–22sp and passes down
 - [Phase 07-polish]: XwordHelperThemeTest single-setContent toggle pattern: use mutableStateOf + runOnIdle/waitForIdle instead of calling setContent twice (Robolectric throws IllegalStateException on duplicate setContent)
+- [Phase 07-polish]: minimumInteractiveComponentSize() placed before .size() in modifier chain per Pitfall 3 — order matters for constraint expansion
 
 ### Pending Todos
 

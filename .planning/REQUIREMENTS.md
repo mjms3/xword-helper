@@ -37,7 +37,7 @@
 
 - [x] **APPEAR-01**: App follows the system dark/light mode theme automatically (Material 3 DayNight)
 - [x] **APPEAR-02**: Tile font size auto-scales so letters remain legible for long words (up to at least 10 letters) on small screens
-- [ ] **APPEAR-03**: All tile touch targets meet the 48dp minimum (Material Design accessibility spec)
+- [x] **APPEAR-03**: All tile touch targets meet the 48dp minimum (Material Design accessibility spec)
 
 ## v2 Requirements
 
@@ -88,7 +88,7 @@
 | RELY-02 | Phase 7 | Complete |
 | APPEAR-01 | Phase 7 | Complete |
 | APPEAR-02 | Phase 7 | Complete |
-| APPEAR-03 | Phase 7 | Pending |
+| APPEAR-03 | Phase 7 | Complete |
 
 **Coverage:**
 - v1 requirements: 16 total
