@@ -125,9 +125,13 @@ Recent decisions affecting current work:
 - [Phase 07-polish]: XwordHelperThemeTest single-setContent toggle pattern: use mutableStateOf + runOnIdle/waitForIdle instead of calling setContent twice (Robolectric throws IllegalStateException on duplicate setContent)
 - [Phase 07-polish]: minimumInteractiveComponentSize() placed before .size() in modifier chain per Pitfall 3 — order matters for constraint expansion
 
+### Roadmap Evolution
+
+- Phase 8 added: session history — multiple saved anagrams, switching between them, persistence across app closures (2026-06-09)
+
 ### Pending Todos
 
-- **Max word length cap (Phase 7):** 24dp minimum tile size imposes an effective max of ~11 letters per word on this device (328dp usable / 28dp per tile+gap ≈ 11). Address in Phase 7 Polish — options: lower min further, scrollable row, or dynamic two-row wrap.
+- **Max word length cap:** 24dp minimum tile size imposes an effective max of ~11 letters per word on this device (328dp usable / 28dp per tile+gap ≈ 11). Consider in Phase 8 — options: lower min further, scrollable row, or dynamic two-row wrap.
 
 ### Blockers/Concerns
 

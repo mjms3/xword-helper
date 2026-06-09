@@ -2,7 +2,7 @@
 
 ## Overview
 
-Seven phases take the project from an empty repository to a polished, Play-Store-ready anagram scratch pad. Phase 1 lays the tooling foundation. Phase 2 builds the state model in pure Kotlin with no UI, eliminating silent gesture bugs before any composable exists. Phase 3 renders a static grid from that state. Phase 4 adds letter entry. Phase 5 introduces free drag-and-drop (the highest-risk mechanic). Phase 6 adds the fix/unfix long-press gesture, which requires drag to work first so the guard behavior can be validated. Phase 7 finishes polish: font scaling, touch targets, dark mode, and orientation retention.
+Eight phases take the project from an empty repository to a polished, Play-Store-ready anagram scratch pad. Phase 1 lays the tooling foundation. Phase 2 builds the state model in pure Kotlin with no UI, eliminating silent gesture bugs before any composable exists. Phase 3 renders a static grid from that state. Phase 4 adds letter entry. Phase 5 introduces free drag-and-drop (the highest-risk mechanic). Phase 6 adds the fix/unfix long-press gesture, which requires drag to work first so the guard behavior can be validated. Phase 7 finishes polish: font scaling, touch targets, dark mode, and orientation retention. Phase 8 adds session history: multiple saved anagrams with switching and persistence across app closures.
 
 ## Phases
 
@@ -18,7 +18,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Letter Entry** - Type-to-fill with auto-advance and keyboard auto-dismiss (completed 2026-06-07)
 - [x] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics (completed 2026-06-08)
 - [x] **Phase 6: Fix / Unfix** - Long-press gesture to fix/unfix tiles with fixed-tile drag guard (completed 2026-06-08)
-- [ ] **Phase 7: Polish** - Font scaling, 48dp touch targets, dark mode, orientation retention
+- [x] **Phase 7: Polish** - Font scaling, 48dp touch targets, dark mode, orientation retention (completed 2026-06-09)
+- [ ] **Phase 8: Session History** - Multiple saved anagrams with switching and persistence across app closures
 
 ## Phase Details
 
@@ -128,4 +129,15 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Letter Entry | 3/3 | Complete   | 2026-06-07 |
 | 5. Drag and Drop | 2/2 | Complete   | 2026-06-08 |
 | 6. Fix / Unfix | 1/1 | Complete   | 2026-06-08 |
-| 7. Polish | 0/? | Not started | - |
+| 7. Polish | 3/3 | Complete   | 2026-06-09 |
+| 8. Session History | 0/? | Not started | - |
+
+### Phase 8: Session History
+
+**Goal:** Store multiple in-progress (and completed) anagrams, allow switching between them, and persist all session state between app closures.
+**Requirements**: TBD
+**Depends on:** Phase 7
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 8 to break down)
