@@ -30,13 +30,13 @@
 
 ### Reliability
 
-- [ ] **RELY-01**: Tile state (positions, fixed/unfixed status, letters) is retained across device orientation changes
-- [ ] **RELY-02**: App functions entirely offline with no network requests or permissions beyond basic Android defaults
+- [x] **RELY-01**: Tile state (positions, fixed/unfixed status, letters) is retained across device orientation changes
+- [x] **RELY-02**: App functions entirely offline with no network requests or permissions beyond basic Android defaults
 
 ### Appearance
 
-- [ ] **APPEAR-01**: App follows the system dark/light mode theme automatically (Material 3 DayNight)
-- [ ] **APPEAR-02**: Tile font size auto-scales so letters remain legible for long words (up to at least 10 letters) on small screens
+- [x] **APPEAR-01**: App follows the system dark/light mode theme automatically (Material 3 DayNight)
+- [x] **APPEAR-02**: Tile font size auto-scales so letters remain legible for long words (up to at least 10 letters) on small screens
 - [ ] **APPEAR-03**: All tile touch targets meet the 48dp minimum (Material Design accessibility spec)
 
 ## v2 Requirements
@@ -84,10 +84,10 @@
 | INTERACT-01 | Phase 5 | Complete |
 | INTERACT-02 | Phase 6 | Complete |
 | INTERACT-03 | Phase 6 | Complete |
-| RELY-01 | Phase 7 | Pending |
-| RELY-02 | Phase 7 | Pending |
-| APPEAR-01 | Phase 7 | Pending |
-| APPEAR-02 | Phase 7 | Pending |
+| RELY-01 | Phase 7 | Complete |
+| RELY-02 | Phase 7 | Complete |
+| APPEAR-01 | Phase 7 | Complete |
+| APPEAR-02 | Phase 7 | Complete |
 | APPEAR-03 | Phase 7 | Pending |
 
 **Coverage:**

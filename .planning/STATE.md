@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 7 context gathered
-last_updated: "2026-06-08T17:31:35.235Z"
-last_activity: 2026-06-08
+stopped_at: Completed 07-polish-01-PLAN.md
+last_updated: "2026-06-09T05:54:47.956Z"
+last_activity: 2026-06-09
 progress:
   total_phases: 7
   completed_phases: 6
-  total_plans: 14
-  completed_plans: 14
+  total_plans: 17
+  completed_plans: 15
   percent: 40
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 06 — fix-unfix
+**Current focus:** Phase 07 — polish
 
 ## Current Position
 
-Phase: 7
-Plan: Not started
-Status: Executing Phase 06
-Last activity: 2026-06-08
+Phase: 07 (polish) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-06-09
 
 Progress: [████░░░░░░] 40%
 
@@ -69,6 +69,7 @@ Progress: [████░░░░░░] 40%
 | Phase 05-drag-and-drop P02 | 90 | 4 tasks | 4 files |
 | Phase 06-fix-unfix P01 | 12 | 2 tasks | 3 files |
 | Phase 06-fix-unfix P01 | 12 | 3 tasks | 3 files |
+| Phase 07-polish P01 | 3 | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -115,6 +116,8 @@ Recent decisions affecting current work:
 - [Phase 06-fix-unfix]: awaitEachGesture over detectTapGestures/combinedClickable: both alternatives delay single-tap in Robolectric; awaitEachGesture tracks double-tap passively without consuming first tap
 - [Phase 06-fix-unfix]: doubleTapDetector extracted as private Modifier extension to satisfy detekt LongMethod(60 line) threshold
 - [Phase 06-fix-unfix]: detectTapGestures(onDoubleTap) + PointerEventPass.Final chosen over awaitEachGesture: device testing revealed compose-dnd event interference with awaitEachGesture; PointerEventPass.Final receives events after compose-dnd processes them, resolving interference without blocking .clickable
+- [Phase 07-polish]: ManifestPermissionsTest passes immediately (RELY-02 is regression guard); XwordHelperThemeTest and TileCardFontScaleTest are intentionally compile-blocking RED until plans 02/03
+- [Phase 07-polish]: ClearKeyboardRequested added as no-op flag reset to keep sealed when exhaustive without implementing show-keyboard behavior (plan 04 adds the true-setting logic in handleSetWordLengths)
 
 ### Pending Todos
 
@@ -128,9 +131,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-08T17:31:35.233Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-polish/07-CONTEXT.md
+Last session: 2026-06-09T05:54:47.954Z
+Stopped at: Completed 07-polish-01-PLAN.md
+Resume file: None
 
 ### Quick Tasks Completed
 
