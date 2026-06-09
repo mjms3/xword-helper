@@ -43,9 +43,17 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - [x] User can fix a tile (double-tap) — tile turns light green and cannot be dragged (INTERACT-02) — Validated in Phase 6: fix-unfix
 - [x] User can unfix a tile by double-tapping again — tile returns to default appearance and becomes draggable (INTERACT-03) — Validated in Phase 6: fix-unfix
 
+### Validated (Phase 7)
+
+- [x] App follows system dark/light mode theme automatically — Material 3 DayNight via XwordHelperTheme, dynamic color on API 31+ (APPEAR-01) — Validated in Phase 7: polish
+- [x] Tile font size auto-scales proportionally with tile size, clamped 10sp–22sp (APPEAR-02) — Validated in Phase 7: polish
+- [x] All tile touch targets meet 48dp minimum via minimumInteractiveComponentSize() (APPEAR-03) — Validated in Phase 7: polish
+- [x] Tile state (letters, positions, fixed/unfixed) retained across device orientation changes via ViewModel + rememberSaveable (RELY-01) — Validated in Phase 7: polish
+- [x] App functions entirely offline — no INTERNET permission, no network code (RELY-02) — Validated in Phase 7: polish
+
 ### Active
 
-- [ ] App works entirely offline with no external API calls
+*(All v1 requirements validated)*
 
 ### Out of Scope
 
@@ -91,4 +99,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-08 — Phase 6 (fix-unfix) complete*
+*Last updated: 2026-06-09 — Phase 7 (polish) complete — all 7 phases of v1.0 milestone validated*
