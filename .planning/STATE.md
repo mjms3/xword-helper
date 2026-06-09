@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 08-01-PLAN.md"
-last_updated: "2026-06-09T20:59:53Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-06-09T21:13:58.156Z"
 last_activity: 2026-06-09
 progress:
   total_phases: 8
-  completed_phases: 7
-  total_plans: 24
-  completed_plans: 18
+  completed_phases: 6
+  total_plans: 21
+  completed_plans: 19
   percent: 44
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 08 (session-history) — EXECUTING
-Plan: 2 of 7
-Status: Plan 01 complete
-Last activity: 2026-06-09 -- Phase 08 plan 01 complete
+Plan: 3 of 7
+Status: Ready to execute
+Last activity: 2026-06-09
 
 Progress: [████░░░░░░] 44%
 
@@ -72,6 +72,7 @@ Progress: [████░░░░░░] 44%
 | Phase 07-polish P01 | 3 | 3 tasks | 8 files |
 | Phase 07-polish P02 | 5 | 2 tasks | 9 files |
 | Phase 07-polish P03 | 1 | 1 tasks | 1 files |
+| Phase 08-session-history P02 | 9 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -128,6 +129,8 @@ Recent decisions affecting current work:
 - [Phase 08-01]: Single SessionEntity with tilesJson JSON column (not parent/child table); tiles always read/written as a unit
 - [Phase 08-01]: SessionRepository has 5 methods including getOldestSession() for drop-oldest-on-cap logic; RoomSessionRepository delegates to SessionDao
 - [Phase 08-01]: preferencesDataStore delegate declared at top level in AppPreferences.kt (not inside a class) per Pitfall 4 to avoid multiple DataStore instances
+- [Phase 08-session-history]: flow.first() used instead of collect/return@collect for DataStore tests — DataStore flows are infinite; collect pattern causes UncompletedCoroutinesError in runTest
+- [Phase 08-session-history]: FakeSessionRepository as complete working in-memory double (not stub) — required so ViewModel tests in 08-04 can verify session behavior without Room
 
 ### Roadmap Evolution
 
@@ -145,9 +148,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T20:59:53Z
-Stopped at: Completed 08-01-PLAN.md
-Resume file: .planning/phases/08-session-history/08-01-SUMMARY.md
+Last session: 2026-06-09T21:13:58.154Z
+Stopped at: Completed 08-02-PLAN.md
+Resume file: None
 
 ### Quick Tasks Completed
 
