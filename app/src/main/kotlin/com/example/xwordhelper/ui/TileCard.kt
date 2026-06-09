@@ -8,11 +8,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +27,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.xwordhelper.model.Tile
 import com.example.xwordhelper.ui.theme.FixedTileGreen
+import com.example.xwordhelper.ui.theme.FixedTileGreenDark
 
 private val TILE_CORNER_RADIUS = RoundedCornerShape(6.dp)
 private val TILE_BORDER_WIDTH = 1.5.dp
@@ -62,6 +65,7 @@ private suspend fun PointerInputScope.detectDoubleTap(onDoubleTap: () -> Unit) {
 fun TileCard(
     tile: Tile,
     size: Dp,
+    fontSize: TextUnit,
     modifier: Modifier = Modifier,
     isActive: Boolean = false,
     isDragging: Boolean = false,
@@ -80,7 +84,7 @@ fun TileCard(
     val backgroundColor =
         when {
             isDragging -> Color.Transparent
-            tile.isFixed -> FixedTileGreen
+            tile.isFixed -> if (isSystemInDarkTheme()) FixedTileGreenDark else FixedTileGreen
             else -> Color.Transparent
         }
 
@@ -98,6 +102,7 @@ fun TileCard(
         Box(
             modifier =
                 Modifier
+                    .minimumInteractiveComponentSize()
                     .size(size)
                     .testTag("tile_${tile.id}")
                     .clickable(onClick = onClick)
@@ -108,7 +113,7 @@ fun TileCard(
                 text = if (!isDragging) tile.letter?.toString() ?: "" else "",
                 style =
                     MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 20.sp,
+                        fontSize = fontSize,
                         fontWeight = FontWeight.SemiBold,
                     ),
                 color = MaterialTheme.colorScheme.onSurface,
