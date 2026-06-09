@@ -3,6 +3,9 @@
 package com.example.xwordhelper.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.example.xwordhelper.ui.theme.XwordHelperTheme
@@ -19,24 +22,28 @@ class XwordHelperThemeTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private fun backgroundFor(dark: Boolean): Color {
-        var captured = Color.Unspecified
-        composeTestRule.setContent {
-            XwordHelperTheme(darkTheme = dark) {
-                captured = MaterialTheme.colorScheme.background
-            }
-        }
-        return captured
-    }
-
     @Test
     fun darkAndLightSchemesDifferInBackground() {
-        val light = backgroundFor(dark = false)
-        val dark = backgroundFor(dark = true)
+        var darkThemeEnabled by mutableStateOf(false)
+        var capturedBackground = Color.Unspecified
+
+        composeTestRule.setContent {
+            XwordHelperTheme(darkTheme = darkThemeEnabled) {
+                capturedBackground = MaterialTheme.colorScheme.background
+            }
+        }
+
+        val lightBackground = capturedBackground
+
+        composeTestRule.runOnIdle { darkThemeEnabled = true }
+        composeTestRule.waitForIdle()
+
+        val darkBackground = capturedBackground
+
         assertNotEquals(
             "Dark and light color schemes must differ",
-            light,
-            dark,
+            lightBackground,
+            darkBackground,
         )
     }
 }
