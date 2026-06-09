@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.xwordhelper.model.Tile
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +28,7 @@ class TileCardDragStateTest {
             TileCard(
                 tile = Tile(id = 0, letter = 'A', isFixed = false),
                 size = 48.dp,
+                fontSize = 20.sp,
                 isDragging = true,
             )
         }
@@ -39,6 +41,7 @@ class TileCardDragStateTest {
             TileCard(
                 tile = Tile(id = 0, letter = 'A', isFixed = false),
                 size = 48.dp,
+                fontSize = 20.sp,
                 isDragging = false,
             )
         }
@@ -51,6 +54,7 @@ class TileCardDragStateTest {
             TileCard(
                 tile = Tile(id = 0, letter = 'A', isFixed = false),
                 size = 48.dp,
+                fontSize = 20.sp,
                 isDropTarget = true,
             )
         }
@@ -63,6 +67,7 @@ class TileCardDragStateTest {
             TileCard(
                 tile = Tile(id = 0, letter = 'A', isFixed = false),
                 size = 48.dp,
+                fontSize = 20.sp,
                 isDropTarget = false,
             )
         }

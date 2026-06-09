@@ -75,10 +75,11 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    LaunchedEffect(uiState.tiles.isNotEmpty()) {
-        if (uiState.tiles.isNotEmpty()) {
+    LaunchedEffect(uiState.keyboardRequested) {
+        if (uiState.keyboardRequested) {
             focusRequester.requestFocus()
             keyboardController?.show()
+            viewModel.handleIntent(GridIntent.ClearKeyboardRequested)
         }
     }
 

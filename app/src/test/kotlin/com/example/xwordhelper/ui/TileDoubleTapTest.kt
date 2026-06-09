@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.xwordhelper.intent.GridIntent
 import com.example.xwordhelper.model.Tile
 import com.example.xwordhelper.viewmodel.GridViewModel
@@ -32,6 +33,7 @@ class TileDoubleTapTest {
             TileCard(
                 tile = Tile(id = 0, letter = 'A', isFixed = false),
                 size = 48.dp,
+                fontSize = 20.sp,
                 onDoubleTap = { invoked = true },
             )
         }
@@ -47,6 +49,7 @@ class TileDoubleTapTest {
             TileCard(
                 tile = Tile(id = 0, letter = 'A', isFixed = false),
                 size = 48.dp,
+                fontSize = 20.sp,
                 onClick = { clicks++ },
                 onDoubleTap = { doubleTaps++ },
             )

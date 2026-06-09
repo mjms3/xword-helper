@@ -48,6 +48,7 @@ class GridViewModel : ViewModel() {
             wordRanges = ranges,
             wordLengths = lengths,
             cursorIndex = 0,
+            keyboardRequested = true,
         )
     }
 
