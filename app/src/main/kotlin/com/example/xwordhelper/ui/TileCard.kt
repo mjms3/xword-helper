@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.xwordhelper.model.Tile
@@ -62,6 +63,7 @@ private suspend fun PointerInputScope.detectDoubleTap(onDoubleTap: () -> Unit) {
 fun TileCard(
     tile: Tile,
     size: Dp,
+    fontSize: TextUnit = 20.sp,
     modifier: Modifier = Modifier,
     isActive: Boolean = false,
     isDragging: Boolean = false,
@@ -108,7 +110,7 @@ fun TileCard(
                 text = if (!isDragging) tile.letter?.toString() ?: "" else "",
                 style =
                     MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 20.sp,
+                        fontSize = fontSize,
                         fontWeight = FontWeight.SemiBold,
                     ),
                 color = MaterialTheme.colorScheme.onSurface,
