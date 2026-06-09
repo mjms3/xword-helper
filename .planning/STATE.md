@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 07-polish-01-PLAN.md
-last_updated: "2026-06-09T05:54:47.956Z"
+stopped_at: Completed 07-polish-02-PLAN.md
+last_updated: "2026-06-09T06:02:46.464Z"
 last_activity: 2026-06-09
 progress:
   total_phases: 7
   completed_phases: 6
-  total_plans: 17
-  completed_plans: 15
+  total_plans: 14
+  completed_plans: 16
   percent: 40
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 07 (polish) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-06-09
 
@@ -70,6 +70,7 @@ Progress: [████░░░░░░] 40%
 | Phase 06-fix-unfix P01 | 12 | 2 tasks | 3 files |
 | Phase 06-fix-unfix P01 | 12 | 3 tasks | 3 files |
 | Phase 07-polish P01 | 3 | 3 tasks | 8 files |
+| Phase 07-polish P02 | 5 | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -118,6 +119,9 @@ Recent decisions affecting current work:
 - [Phase 06-fix-unfix]: detectTapGestures(onDoubleTap) + PointerEventPass.Final chosen over awaitEachGesture: device testing revealed compose-dnd event interference with awaitEachGesture; PointerEventPass.Final receives events after compose-dnd processes them, resolving interference without blocking .clickable
 - [Phase 07-polish]: ManifestPermissionsTest passes immediately (RELY-02 is regression guard); XwordHelperThemeTest and TileCardFontScaleTest are intentionally compile-blocking RED until plans 02/03
 - [Phase 07-polish]: ClearKeyboardRequested added as no-op flag reset to keep sealed when exhaustive without implementing show-keyboard behavior (plan 04 adds the true-setting logic in handleSetWordLengths)
+- [Phase 07-polish]: AppCompat DayNight fallback: Theme.Material3.DayNight.NoActionBar XML style not available without explicit deps; appcompat:1.7.0 added, Theme.AppCompat.DayNight.NoActionBar used instead
+- [Phase 07-polish]: fontSize: TextUnit added to TileCard with default 20.sp to unblock TileCardFontScaleTest; plan 03 passes computed value from TileGrid
+- [Phase 07-polish]: XwordHelperThemeTest single-setContent toggle pattern: use mutableStateOf + runOnIdle/waitForIdle instead of calling setContent twice (Robolectric throws IllegalStateException on duplicate setContent)
 
 ### Pending Todos
 
@@ -131,8 +135,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T05:54:47.954Z
-Stopped at: Completed 07-polish-01-PLAN.md
+Last session: 2026-06-09T06:02:46.462Z
+Stopped at: Completed 07-polish-02-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed
