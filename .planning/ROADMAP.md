@@ -135,9 +135,15 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 ### Phase 8: Session History
 
 **Goal:** Store multiple in-progress (and completed) anagrams, allow switching between them, and persist all session state between app closures.
-**Requirements**: TBD
+**Requirements**: SESS-01, SESS-02, SESS-03, SESS-04, SESS-05, SESS-06, SESS-07, SESS-08, SESS-09
 **Depends on:** Phase 7
-**Plans:** 0 plans
+**Plans:** 7 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 8 to break down)
+- [ ] 08-01-PLAN.md — Wave 1: data layer (KSP + Room + DataStore + kotlinx-serialization, SessionEntity, SessionDao, TileListConverter, AppDatabase, SessionRepository, SettingsRepository)
+- [ ] 08-02-PLAN.md — Wave 2: RED test scaffolds (FakeSessionRepository, SessionDaoTest, SettingsRepositoryTest, SessionIntentsTest, HistoryBottomSheetTest)
+- [ ] 08-03-PLAN.md — Wave 3: GREEN ViewModel (SwitchSession + DeleteSession intents, SettingsRepositoryContract, GridViewModel session support)
+- [ ] 08-04-PLAN.md — Wave 4: GridScreen Scaffold + CenterAlignedTopAppBar + bottom sheet/dialog show-state wiring
+- [ ] 08-05-PLAN.md — Wave 5: HistoryBottomSheet composable (session rows, AnnotatedString labels, SwipeToDismissBox, active highlight)
+- [ ] 08-06-PLAN.md — Wave 5: MaxSessionsDialog composable + WordLengthInput placeholder change
+- [ ] 08-07-PLAN.md — Wave 6: MainActivity ViewModelProvider.Factory wiring + SESS-09 device verification checkpoint
