@@ -15,6 +15,7 @@ coroutinesTest = "1.10.1"
 androidxTestJunit = "1.2.1"
 robolectric = "4.16.1"
 composeDnd = "0.4.0"
+appcompat = "1.7.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -34,6 +35,7 @@ compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 compose-dnd = { group = "com.mohamedrejeb.dnd", name = "compose-dnd", version.ref = "composeDnd" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
