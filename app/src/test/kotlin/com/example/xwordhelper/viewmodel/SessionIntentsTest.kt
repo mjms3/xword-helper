@@ -4,10 +4,13 @@ import app.cash.turbine.test
 import com.example.xwordhelper.data.FakeSessionRepository
 import com.example.xwordhelper.data.FakeSettingsRepository
 import com.example.xwordhelper.data.db.SessionEntity
+import com.example.xwordhelper.data.db.TileListConverter
 import com.example.xwordhelper.intent.GridIntent
+import com.example.xwordhelper.model.Tile
 import com.example.xwordhelper.util.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -82,6 +85,55 @@ class SessionIntentsTest {
                 assertEquals(2, sessions.size)
                 cancel()
             }
+        }
+
+    // --- regression tests for session persistence fix ---
+
+    @Test
+    fun typingLetterImmediatelyPersistsTilesToRepo() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'X'))
+            val saved = sessionRepo.getSession(viewModel.activeSessionId)!!
+            assertEquals('X', TileListConverter().toTileList(saved.tilesJson)[0].letter)
+        }
+
+    @Test
+    fun backspaceImmediatelyPersistsClearedTileToRepo() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.Backspace)
+            val saved = sessionRepo.getSession(viewModel.activeSessionId)!!
+            assertNull(TileListConverter().toTileList(saved.tilesJson)[0].letter)
+        }
+
+    @Test
+    fun viewModelInitRestoresTileStateFromMostRecentSession() =
+        runTest {
+            val tilesJson =
+                TileListConverter().fromTileList(
+                    listOf(
+                        Tile(id = 0, letter = 'A', isFixed = false),
+                        Tile(id = 1, letter = 'B', isFixed = false),
+                        Tile(id = 2, letter = null, isFixed = false),
+                    ),
+                )
+            sessionRepo.saveSession(SessionEntity(wordLengths = "3", tilesJson = tilesJson, createdAt = 2000L))
+            val freshVm = GridViewModel(sessionRepo = sessionRepo, settingsRepo = settingsRepo)
+            assertEquals(listOf(3), freshVm.uiState.value.wordLengths)
+            assertEquals('A', freshVm.uiState.value.tiles[0].letter)
+            assertEquals('B', freshVm.uiState.value.tiles[1].letter)
+        }
+
+    @Test
+    fun switchingToSessionWithEmptyTilesJsonDoesNotCrash() =
+        runTest {
+            sessionRepo.saveSession(SessionEntity(wordLengths = "4", tilesJson = "[]", createdAt = 1000L))
+            viewModel.handleIntent(GridIntent.SwitchSession(1L))
+            val state = viewModel.uiState.value
+            assertEquals(listOf(4), state.wordLengths)
+            assertEquals(4, state.tiles.size)
         }
 
     @Test
