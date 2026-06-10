@@ -37,6 +37,7 @@ class GridViewModel(
 
     var activeSessionId: Long = 0L
         private set
+    private var activeSessionCreatedAt: Long = 0L
 
     private val maxSessionsState = MutableStateFlow(DEFAULT_MAX_SESSIONS)
     val maxSessionsFlow: StateFlow<Int> = maxSessionsState.asStateFlow()
@@ -49,7 +50,22 @@ class GridViewModel(
         viewModelScope.launch {
             val existingSessions = sessionRepo.observeAllSessions().first()
             if (existingSessions.isNotEmpty()) {
-                activeSessionId = existingSessions.maxBy { it.createdAt }.id
+                val latest = existingSessions.maxBy { it.createdAt }
+                activeSessionId = latest.id
+                activeSessionCreatedAt = latest.createdAt
+                val lengths = latest.wordLengths.split(",").mapNotNull { it.trim().toIntOrNull() }
+                if (lengths.isNotEmpty()) {
+                    val ranges = computeWordRanges(lengths)
+                    val savedTiles = TileListConverter().toTileList(latest.tilesJson)
+                    val tiles = savedTiles.ifEmpty { buildEmptyTiles(lengths, ranges) }
+                    mutableUiState.value = GridUiState(
+                        tiles = tiles,
+                        wordRanges = ranges,
+                        wordLengths = lengths,
+                        cursorIndex = 0,
+                        keyboardRequested = false,
+                    )
+                }
             }
         }
     }
@@ -62,7 +78,34 @@ class GridViewModel(
         when (intent) {
             is GridIntent.SwitchSession -> handleSwitchSession(intent.id)
             is GridIntent.DeleteSession -> handleDeleteSession(intent.id)
-            else -> mutableUiState.value = reduce(mutableUiState.value, intent)
+            else -> {
+                mutableUiState.value = reduce(mutableUiState.value, intent)
+                if (isTileModifyingIntent(intent)) saveCurrentSession()
+            }
+        }
+    }
+
+    private fun isTileModifyingIntent(intent: GridIntent): Boolean =
+        intent is GridIntent.TypeLetter ||
+            intent is GridIntent.Backspace ||
+            intent is GridIntent.SwapTiles ||
+            intent is GridIntent.ToggleFixed
+
+    private fun saveCurrentSession() {
+        val state = mutableUiState.value
+        val id = activeSessionId
+        if (id == 0L || state.wordLengths.isEmpty()) return
+        val tileConverter = TileListConverter()
+        val createdAt = activeSessionCreatedAt
+        viewModelScope.launch {
+            sessionRepo.saveSession(
+                SessionEntity(
+                    id = id,
+                    wordLengths = state.wordLengths.joinToString(","),
+                    tilesJson = tileConverter.fromTileList(state.tiles),
+                    createdAt = createdAt,
+                ),
+            )
         }
     }
 
@@ -87,34 +130,28 @@ class GridViewModel(
         val currentActiveId = activeSessionId
         val tileConverter = TileListConverter()
         viewModelScope.launch {
-            // Save current session state (create or update)
-            val currentCreatedAt =
-                if (currentActiveId != 0L) {
-                    sessionRepo.getSession(currentActiveId)?.createdAt ?: System.currentTimeMillis()
-                } else {
-                    System.currentTimeMillis()
-                }
             if (currentActiveId != 0L) {
                 sessionRepo.saveSession(
                     SessionEntity(
                         id = currentActiveId,
                         wordLengths = currentState.wordLengths.joinToString(","),
                         tilesJson = tileConverter.fromTileList(currentState.tiles),
-                        createdAt = currentCreatedAt,
+                        createdAt = activeSessionCreatedAt,
                     ),
                 )
             }
-            // Create new session entry for the new word lengths
+            val newCreatedAt = System.currentTimeMillis()
             val newId =
                 sessionRepo.saveSession(
                     SessionEntity(
                         id = 0L,
                         wordLengths = lengths.joinToString(","),
                         tilesJson = tileConverter.fromTileList(emptyList()),
-                        createdAt = System.currentTimeMillis(),
+                        createdAt = newCreatedAt,
                     ),
                 )
             activeSessionId = newId
+            activeSessionCreatedAt = newCreatedAt
             evictOldestIfNeeded()
         }
         // Synchronous UI reset — happens immediately regardless of coroutine
@@ -142,21 +179,19 @@ class GridViewModel(
     private fun handleSwitchSession(id: Long) {
         viewModelScope.launch {
             val entity = sessionRepo.getSession(id) ?: return@launch
-            val tiles = TileListConverter().toTileList(entity.tilesJson)
-            val lengths =
-                entity.wordLengths
-                    .split(",")
-                    .mapNotNull { it.trim().toIntOrNull() }
+            val lengths = entity.wordLengths.split(",").mapNotNull { it.trim().toIntOrNull() }
             val ranges = computeWordRanges(lengths)
+            val savedTiles = TileListConverter().toTileList(entity.tilesJson)
+            val tiles = savedTiles.ifEmpty { buildEmptyTiles(lengths, ranges) }
             activeSessionId = id
-            mutableUiState.value =
-                GridUiState(
-                    tiles = tiles,
-                    wordRanges = ranges,
-                    wordLengths = lengths,
-                    cursorIndex = 0,
-                    keyboardRequested = false,
-                )
+            activeSessionCreatedAt = entity.createdAt
+            mutableUiState.value = GridUiState(
+                tiles = tiles,
+                wordRanges = ranges,
+                wordLengths = lengths,
+                cursorIndex = 0,
+                keyboardRequested = false,
+            )
         }
     }
 
@@ -252,6 +287,12 @@ class GridViewModel(
                 .toList()
         return state.copy(tiles = updatedTiles, cursorIndex = newCursor)
     }
+
+    private fun buildEmptyTiles(lengths: List<Int>, ranges: List<IntRange>): List<Tile> =
+        lengths.flatMapIndexed { wordIndex, length ->
+            val start = ranges[wordIndex].first
+            List(length) { slotIndex -> Tile(id = start + slotIndex, letter = null, isFixed = false) }
+        }
 
     private fun computeWordRanges(lengths: List<Int>): List<IntRange> {
         var offset = 0
