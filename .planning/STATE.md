@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 08-05-PLAN.md
+stopped_at: Completed 08-06-PLAN.md
 last_updated: "2026-06-10T12:16:11.811Z"
 last_activity: 2026-06-10
 progress:
@@ -76,6 +76,7 @@ Progress: [████░░░░░░] 44%
 | Phase 08-session-history P03 | 10 | 2 tasks | 9 files |
 | Phase 08-session-history P04 | 10 | 2 tasks | 4 files |
 | Phase 08-session-history P05 | 3 | 1 tasks | 1 files |
+| Phase 08-session-history P06 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -142,6 +143,8 @@ Recent decisions affecting current work:
 - [Phase 08-session-history]: Scaffold innerPadding forwarded to GridScreenContent via extraTopPadding: Dp = 0.dp parameter (avoids content behind top bar)
 - [Phase 08-session-history]: LaunchedEffect(dismissState.currentValue) used for SwipeToDismissBox deletion (avoids deprecated confirmValueChange)
 - [Phase 08-session-history]: GridScreen Task 2 was no-op: 08-04 already placed real HistoryBottomSheet call site (no Stub in GridScreen)
+- [Phase 08-session-history]: D-07 implemented: MaxSessionsDialog AlertDialog with Slider range 3-50 for max session count
+- [Phase 08-session-history]: D-10 implemented: WordLengthInput placeholder updated to 'New session (e.g. 7,3)'
 
 ### Roadmap Evolution
 
@@ -160,7 +163,7 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-06-10T12:16:11.809Z
-Stopped at: Completed 08-05-PLAN.md
+Stopped at: Completed 08-06-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed

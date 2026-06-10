@@ -145,5 +145,5 @@ Plans:
 - [x] 08-03-PLAN.md — Wave 3: GREEN ViewModel (SwitchSession + DeleteSession intents, SettingsRepositoryContract, GridViewModel session support)
 - [x] 08-04-PLAN.md — Wave 4: GridScreen Scaffold + CenterAlignedTopAppBar + bottom sheet/dialog show-state wiring
 - [x] 08-05-PLAN.md — Wave 5: HistoryBottomSheet composable (session rows, AnnotatedString labels, SwipeToDismissBox, active highlight)
-- [ ] 08-06-PLAN.md — Wave 5: MaxSessionsDialog composable + WordLengthInput placeholder change
+- [x] 08-06-PLAN.md — Wave 5: MaxSessionsDialog composable + WordLengthInput placeholder change
 - [ ] 08-07-PLAN.md — Wave 6: MainActivity ViewModelProvider.Factory wiring + SESS-09 device verification checkpoint
