@@ -1,4 +1,5 @@
 @file:Suppress("MagicNumber")
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.example.xwordhelper.ui
 
@@ -17,7 +18,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,8 +84,13 @@ internal fun resolveSwap(
 @Composable
 fun GridScreen(viewModel: GridViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sessions by viewModel.sessionsFlow.collectAsStateWithLifecycle()
+    val maxSessions by viewModel.maxSessionsFlow.collectAsStateWithLifecycle()
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+
+    var historySheetVisible by remember { mutableStateOf(false) }
+    var settingsDialogVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.keyboardRequested) {
         if (uiState.keyboardRequested) {
@@ -83,37 +100,79 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
         }
     }
 
-    GridScreenContent(
-        uiState = uiState,
-        onWordLengthsSubmitted = { raw ->
-            val parsed = parseWordLengths(raw)
-            if (parsed != null) {
-                viewModel.handleIntent(GridIntent.SetWordLengths(parsed))
-            }
-        },
-        cursorIndex = uiState.cursorIndex,
-        onTileTap = { index ->
-            viewModel.handleIntent(GridIntent.MoveCursor(index))
-            focusRequester.requestFocus()
-            keyboardController?.show()
-        },
-        onSwap = { from, to ->
-            viewModel.handleIntent(GridIntent.SwapTiles(from, to))
-        },
-        onDoubleTap = { flatIndex ->
-            viewModel.handleIntent(GridIntent.ToggleFixed(flatIndex))
-        },
-        tileInput = {
-            TileGridInput(
-                tiles = uiState.tiles,
-                cursorIndex = uiState.cursorIndex,
-                focusRequester = focusRequester,
-                onTypeChar = { i, c -> viewModel.handleIntent(GridIntent.TypeLetter(i, c)) },
-                onMoveCursor = { i -> viewModel.handleIntent(GridIntent.MoveCursor(i)) },
-                onBackspace = { viewModel.handleIntent(GridIntent.Backspace) },
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Xword Helper") },
+                navigationIcon = {
+                    IconButton(onClick = { historySheetVisible = true }) {
+                        Icon(Icons.Default.History, contentDescription = "Session history")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { settingsDialogVisible = true }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                    }
+                },
             )
         },
-    )
+    ) { innerPadding ->
+        GridScreenContent(
+            uiState = uiState,
+            extraTopPadding = innerPadding.calculateTopPadding(),
+            onWordLengthsSubmitted = { raw ->
+                val parsed = parseWordLengths(raw)
+                if (parsed != null) {
+                    viewModel.handleIntent(GridIntent.SetWordLengths(parsed))
+                }
+            },
+            cursorIndex = uiState.cursorIndex,
+            onTileTap = { index ->
+                viewModel.handleIntent(GridIntent.MoveCursor(index))
+                focusRequester.requestFocus()
+                keyboardController?.show()
+            },
+            onSwap = { from, to ->
+                viewModel.handleIntent(GridIntent.SwapTiles(from, to))
+            },
+            onDoubleTap = { flatIndex ->
+                viewModel.handleIntent(GridIntent.ToggleFixed(flatIndex))
+            },
+            tileInput = {
+                TileGridInput(
+                    tiles = uiState.tiles,
+                    cursorIndex = uiState.cursorIndex,
+                    focusRequester = focusRequester,
+                    onTypeChar = { i, c -> viewModel.handleIntent(GridIntent.TypeLetter(i, c)) },
+                    onMoveCursor = { i -> viewModel.handleIntent(GridIntent.MoveCursor(i)) },
+                    onBackspace = { viewModel.handleIntent(GridIntent.Backspace) },
+                )
+            },
+        )
+    }
+
+    if (historySheetVisible) {
+        HistoryBottomSheet(
+            sessions = sessions,
+            activeSessionId = viewModel.activeSessionId,
+            onSessionSelected = { id ->
+                viewModel.handleIntent(GridIntent.SwitchSession(id))
+                historySheetVisible = false
+            },
+            onSessionDeleted = { id ->
+                viewModel.handleIntent(GridIntent.DeleteSession(id))
+            },
+            onDismiss = { historySheetVisible = false },
+        )
+    }
+
+    if (settingsDialogVisible) {
+        MaxSessionsDialogStub(
+            currentMaxSessions = maxSessions,
+            onMaxSessionsChanged = { n -> viewModel.setMaxSessions(n) },
+            onDismiss = { settingsDialogVisible = false },
+        )
+    }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -122,6 +181,7 @@ internal fun GridScreenContent(
     uiState: GridUiState,
     onWordLengthsSubmitted: (String) -> Unit,
     cursorIndex: Int = 0,
+    extraTopPadding: Dp = 0.dp,
     onTileTap: (Int) -> Unit = {},
     onSwap: (Int, Int) -> Unit = { _, _ -> },
     onDoubleTap: (Int) -> Unit = {},
@@ -137,8 +197,10 @@ internal fun GridScreenContent(
                 .background(MaterialTheme.colorScheme.background)
                 .padding(
                     PaddingValues(
-                        horizontal = SCREEN_HORIZONTAL_PADDING,
-                        vertical = SCREEN_VERTICAL_PADDING,
+                        top = SCREEN_VERTICAL_PADDING + extraTopPadding,
+                        bottom = SCREEN_VERTICAL_PADDING,
+                        start = SCREEN_HORIZONTAL_PADDING,
+                        end = SCREEN_HORIZONTAL_PADDING,
                     ),
                 ).pointerInput(Unit) {
                     detectTapGestures {
@@ -286,4 +348,19 @@ private fun DraggableTile(
             )
         }
     }
+}
+
+// TODO: replace with real implementation from plan 08-06
+@Composable
+private fun MaxSessionsDialogStub(
+    currentMaxSessions: Int,
+    onMaxSessionsChanged: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Max sessions") },
+        text = { Text("$currentMaxSessions") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+    )
 }

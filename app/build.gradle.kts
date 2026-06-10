@@ -77,6 +77,8 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.compose.dnd)
+    implementation(libs.compose.material.icons.core)
+    implementation(libs.compose.material.icons.extended)
     implementation(libs.androidx.appcompat)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

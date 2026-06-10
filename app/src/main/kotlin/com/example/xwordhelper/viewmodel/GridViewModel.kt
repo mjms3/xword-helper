@@ -39,6 +39,7 @@ class GridViewModel(
         private set
 
     private val maxSessionsState = MutableStateFlow(DEFAULT_MAX_SESSIONS)
+    val maxSessionsFlow: StateFlow<Int> = maxSessionsState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -51,6 +52,10 @@ class GridViewModel(
                 activeSessionId = existingSessions.maxBy { it.createdAt }.id
             }
         }
+    }
+
+    fun setMaxSessions(n: Int) {
+        viewModelScope.launch { settingsRepo.setMaxSessions(n) }
     }
 
     fun handleIntent(intent: GridIntent) {
