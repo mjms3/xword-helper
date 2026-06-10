@@ -1,0 +1,12 @@
+{
+  "name": "xword-helper-hooks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pre-commit hooks for the Xword Helper Android project (managed by lefthook).",
+  "devDependencies": {
+    "lefthook": "2.1.8"
+  },
+  "scripts": {
+    "prepare": "lefthook install"
+  }
+}
