@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Drag and Drop** - Free tile swapping across any slot with swap semantics (completed 2026-06-08)
 - [x] **Phase 6: Fix / Unfix** - Long-press gesture to fix/unfix tiles with fixed-tile drag guard (completed 2026-06-08)
 - [x] **Phase 7: Polish** - Font scaling, 48dp touch targets, dark mode, orientation retention (completed 2026-06-09)
-- [ ] **Phase 8: Session History** - Multiple saved anagrams with switching and persistence across app closures
+- [x] **Phase 8: Session History** - Multiple saved anagrams with switching and persistence across app closures (completed 2026-06-10)
 
 ## Phase Details
 
