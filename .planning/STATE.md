@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-20)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** All planned phases complete — v1.0 milestone reached
+**Current focus:** v1.0 shipped — planning next milestone
 
 ## Current Position
 
