@@ -73,7 +73,10 @@ class GridViewModel(
 
     fun setMaxSessions(n: Int) {
         maxSessionsState.value = n
-        viewModelScope.launch { settingsRepo.setMaxSessions(n) }
+        viewModelScope.launch {
+            settingsRepo.setMaxSessions(n)
+            evictToLimit()
+        }
     }
 
     fun handleIntent(intent: GridIntent) {
@@ -154,7 +157,7 @@ class GridViewModel(
                 )
             activeSessionId = newId
             activeSessionCreatedAt = newCreatedAt
-            evictOldestIfNeeded()
+            evictToLimit()
         }
         // Synchronous UI reset — happens immediately regardless of coroutine
         val ranges = computeWordRanges(lengths)
@@ -204,14 +207,16 @@ class GridViewModel(
         }
     }
 
-    private suspend fun evictOldestIfNeeded() {
+    private suspend fun evictToLimit() {
         val maxSessions = maxSessionsState.value
-        val currentCount = sessionRepo.observeAllSessions().first().size
-        if (currentCount > maxSessions) {
-            val oldest = sessionRepo.getOldestSession()
-            if (oldest != null && oldest.id != activeSessionId) {
-                sessionRepo.deleteSession(oldest.id)
-            }
+        val allSessions = sessionRepo.observeAllSessions().first()
+        val excess = allSessions.size - maxSessions
+        if (excess > 0) {
+            allSessions
+                .sortedBy { it.createdAt }
+                .take(excess)
+                .filter { it.id != activeSessionId }
+                .forEach { sessionRepo.deleteSession(it.id) }
         }
     }
 

@@ -159,6 +159,20 @@ class SessionIntentsTest {
         }
 
     @Test
+    fun loweringSessionLimitEvictsExcessSessionsImmediately() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5))) // session 1
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3))) // session 2
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(7))) // session 3
+            viewModel.setMaxSessions(2)
+            viewModel.sessionsFlow.test {
+                val sessions = awaitItem()
+                assertEquals(2, sessions.size)
+                cancel()
+            }
+        }
+
+    @Test
     fun viewModelInitWithPreexistingSessionsRestoresMostRecentOne() =
         runTest {
             // Seed the repository with two sessions before constructing ViewModel
