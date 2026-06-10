@@ -38,27 +38,33 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.xwordhelper.data.db.SessionEntity
 import com.example.xwordhelper.data.db.TileListConverter
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.Color
 import com.example.xwordhelper.ui.theme.FixedTileGreen
+import com.example.xwordhelper.ui.theme.FixedTileGreenDark
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-internal fun buildSessionLabel(wordLengths: String, tilesJson: String) =
-    buildAnnotatedString {
-        append(wordLengths)
-        append(" · ")
-        val tiles = try { TileListConverter().toTileList(tilesJson) } catch (_: Exception) { emptyList() }
-        tiles.forEach { tile ->
-            if (tile.isFixed) {
-                withStyle(SpanStyle(color = FixedTileGreen)) {
-                    append(tile.letter?.uppercaseChar()?.toString() ?: " ")
-                }
-            } else {
-                append(tile.letter?.uppercaseChar()?.toString() ?: "·")
+internal fun buildSessionLabel(
+    wordLengths: String,
+    tilesJson: String,
+    fixedLetterColor: Color = FixedTileGreenDark,
+) = buildAnnotatedString {
+    append(wordLengths)
+    append(" · ")
+    val tiles = try { TileListConverter().toTileList(tilesJson) } catch (_: Exception) { emptyList() }
+    tiles.forEach { tile ->
+        if (tile.isFixed) {
+            withStyle(SpanStyle(color = fixedLetterColor)) {
+                append(tile.letter?.uppercaseChar()?.toString() ?: " ")
             }
+        } else {
+            append(tile.letter?.uppercaseChar()?.toString() ?: "·")
         }
     }
+}
 
 internal fun formatSessionTimestamp(createdAt: Long): String {
     val todayStart = Calendar.getInstance().apply {
@@ -96,9 +102,10 @@ private fun SessionRow(
             .testTag(if (isActive) "active_session_${session.id}" else "session_row_${session.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val fixedLetterColor = if (isSystemInDarkTheme()) FixedTileGreen else FixedTileGreenDark
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = buildSessionLabel(session.wordLengths, session.tilesJson),
+                text = buildSessionLabel(session.wordLengths, session.tilesJson, fixedLetterColor),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
