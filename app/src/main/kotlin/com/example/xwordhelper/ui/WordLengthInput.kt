@@ -16,7 +16,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 
 private const val INPUT_LABEL = "Word lengths (e.g. 7,3)"
-private const val INPUT_PLACEHOLDER = "e.g. 7,3"
+private const val INPUT_PLACEHOLDER = "New session (e.g. 7,3)"
 private const val INPUT_TEST_TAG = "word_length_input"
 
 @Composable
