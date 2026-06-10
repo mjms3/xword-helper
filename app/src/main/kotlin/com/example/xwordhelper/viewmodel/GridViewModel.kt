@@ -58,19 +58,21 @@ class GridViewModel(
                     val ranges = computeWordRanges(lengths)
                     val savedTiles = TileListConverter().toTileList(latest.tilesJson)
                     val tiles = savedTiles.ifEmpty { buildEmptyTiles(lengths, ranges) }
-                    mutableUiState.value = GridUiState(
-                        tiles = tiles,
-                        wordRanges = ranges,
-                        wordLengths = lengths,
-                        cursorIndex = 0,
-                        keyboardRequested = false,
-                    )
+                    mutableUiState.value =
+                        GridUiState(
+                            tiles = tiles,
+                            wordRanges = ranges,
+                            wordLengths = lengths,
+                            cursorIndex = 0,
+                            keyboardRequested = false,
+                        )
                 }
             }
         }
     }
 
     fun setMaxSessions(n: Int) {
+        maxSessionsState.value = n
         viewModelScope.launch { settingsRepo.setMaxSessions(n) }
     }
 
@@ -185,13 +187,14 @@ class GridViewModel(
             val tiles = savedTiles.ifEmpty { buildEmptyTiles(lengths, ranges) }
             activeSessionId = id
             activeSessionCreatedAt = entity.createdAt
-            mutableUiState.value = GridUiState(
-                tiles = tiles,
-                wordRanges = ranges,
-                wordLengths = lengths,
-                cursorIndex = 0,
-                keyboardRequested = false,
-            )
+            mutableUiState.value =
+                GridUiState(
+                    tiles = tiles,
+                    wordRanges = ranges,
+                    wordLengths = lengths,
+                    cursorIndex = 0,
+                    keyboardRequested = false,
+                )
         }
     }
 
@@ -288,7 +291,10 @@ class GridViewModel(
         return state.copy(tiles = updatedTiles, cursorIndex = newCursor)
     }
 
-    private fun buildEmptyTiles(lengths: List<Int>, ranges: List<IntRange>): List<Tile> =
+    private fun buildEmptyTiles(
+        lengths: List<Int>,
+        ranges: List<IntRange>,
+    ): List<Tile> =
         lengths.flatMapIndexed { wordIndex, length ->
             val start = ranges[wordIndex].first
             List(length) { slotIndex -> Tile(id = start + slotIndex, letter = null, isFixed = false) }

@@ -5,6 +5,7 @@ package com.example.xwordhelper.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -38,8 +40,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.xwordhelper.data.db.SessionEntity
 import com.example.xwordhelper.data.db.TileListConverter
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.ui.graphics.Color
 import com.example.xwordhelper.ui.theme.FixedTileGreen
 import com.example.xwordhelper.ui.theme.FixedTileGreenDark
 import java.text.SimpleDateFormat
@@ -54,7 +54,12 @@ internal fun buildSessionLabel(
 ) = buildAnnotatedString {
     append(wordLengths)
     append(" · ")
-    val tiles = try { TileListConverter().toTileList(tilesJson) } catch (_: Exception) { emptyList() }
+    val tiles =
+        try {
+            TileListConverter().toTileList(tilesJson)
+        } catch (_: Exception) {
+            emptyList()
+        }
     tiles.forEach { tile ->
         if (tile.isFixed) {
             withStyle(SpanStyle(color = fixedLetterColor)) {
@@ -67,12 +72,15 @@ internal fun buildSessionLabel(
 }
 
 internal fun formatSessionTimestamp(createdAt: Long): String {
-    val todayStart = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
+    val todayStart =
+        Calendar
+            .getInstance()
+            .apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
     return if (createdAt >= todayStart) {
         val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
         "Today ${sdf.format(Date(createdAt))}"
@@ -88,18 +96,20 @@ private fun SessionRow(
     isActive: Boolean,
     onClick: () -> Unit,
 ) {
-    val backgroundColor = if (isActive) {
-        MaterialTheme.colorScheme.surfaceVariant
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
+    val backgroundColor =
+        if (isActive) {
+            MaterialTheme.colorScheme.surfaceVariant
+        } else {
+            MaterialTheme.colorScheme.surface
+        }
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(backgroundColor)
-            .clickable(enabled = !isActive, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag(if (isActive) "active_session_${session.id}" else "session_row_${session.id}"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(backgroundColor)
+                .clickable(enabled = !isActive, onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag(if (isActive) "active_session_${session.id}" else "session_row_${session.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val fixedLetterColor = if (isSystemInDarkTheme()) FixedTileGreen else FixedTileGreenDark
@@ -158,10 +168,11 @@ fun HistoryBottomSheet(
                         enableDismissFromStartToEnd = false,
                         backgroundContent = {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.error)
-                                    .padding(end = 16.dp),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.error)
+                                        .padding(end = 16.dp),
                                 contentAlignment = Alignment.CenterEnd,
                             ) {
                                 Icon(
@@ -175,7 +186,10 @@ fun HistoryBottomSheet(
                         SessionRow(
                             session = session,
                             isActive = false,
-                            onClick = { onSessionSelected(session.id); onDismiss() },
+                            onClick = {
+                                onSessionSelected(session.id)
+                                onDismiss()
+                            },
                         )
                     }
                 }

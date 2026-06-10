@@ -122,8 +122,16 @@ class SessionIntentsTest {
             sessionRepo.saveSession(SessionEntity(wordLengths = "3", tilesJson = tilesJson, createdAt = 2000L))
             val freshVm = GridViewModel(sessionRepo = sessionRepo, settingsRepo = settingsRepo)
             assertEquals(listOf(3), freshVm.uiState.value.wordLengths)
-            assertEquals('A', freshVm.uiState.value.tiles[0].letter)
-            assertEquals('B', freshVm.uiState.value.tiles[1].letter)
+            assertEquals(
+                'A',
+                freshVm.uiState.value.tiles[0]
+                    .letter,
+            )
+            assertEquals(
+                'B',
+                freshVm.uiState.value.tiles[1]
+                    .letter,
+            )
         }
 
     @Test
@@ -134,6 +142,20 @@ class SessionIntentsTest {
             val state = viewModel.uiState.value
             assertEquals(listOf(4), state.wordLengths)
             assertEquals(4, state.tiles.size)
+        }
+
+    @Test
+    fun sessionLimitSetViaViewModelIsEnforcedImmediatelyOnNextCreation() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5))) // session 1
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3))) // session 2
+            viewModel.setMaxSessions(2)
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(7))) // session 3 — oldest should be evicted
+            viewModel.sessionsFlow.test {
+                val sessions = awaitItem()
+                assertEquals(2, sessions.size)
+                cancel()
+            }
         }
 
     @Test
