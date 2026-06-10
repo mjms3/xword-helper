@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 08-06-PLAN.md
+stopped_at: Completed 08-07-PLAN.md
 last_updated: "2026-06-10T12:16:11.811Z"
 last_activity: 2026-06-10
 progress:
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 08 (session-history) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 Last activity: 2026-06-10
 
@@ -77,6 +77,7 @@ Progress: [████░░░░░░] 44%
 | Phase 08-session-history P04 | 10 | 2 tasks | 4 files |
 | Phase 08-session-history P05 | 3 | 1 tasks | 1 files |
 | Phase 08-session-history P06 | 2 | 2 tasks | 3 files |
+| Phase 08-session-history P07 | 30 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -145,6 +146,9 @@ Recent decisions affecting current work:
 - [Phase 08-session-history]: GridScreen Task 2 was no-op: 08-04 already placed real HistoryBottomSheet call site (no Stub in GridScreen)
 - [Phase 08-session-history]: D-07 implemented: MaxSessionsDialog AlertDialog with Slider range 3-50 for max session count
 - [Phase 08-session-history]: D-10 implemented: WordLengthInput placeholder updated to 'New session (e.g. 7,3)'
+- [Phase 08-07]: Room.databaseBuilder placed before setContent in MainActivity.onCreate; viewModelFactory DSL is the sole GridViewModel construction path
+- [Phase 08-07]: fallbackToDestructiveMigration() accepted for Phase 8 — session data is a scratch pad
+- [Phase 08-07]: Auto-save triggers on every tile state change (not only word-length change) so persisted session is always current
 
 ### Roadmap Evolution
 
@@ -153,6 +157,7 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 - **Max word length cap:** 24dp minimum tile size imposes an effective max of ~11 letters per word on this device (328dp usable / 28dp per tile+gap ≈ 11). Consider in Phase 8 — options: lower min further, scrollable row, or dynamic two-row wrap.
+- **History bottom sheet fixed-letter UX:** Fixed letters shown in dark green text in the session label — functional but subtle. Consider a more prominent treatment (e.g. badge, underline, bold, or a coloured tile chip) in a future polish pass.
 
 ### Blockers/Concerns
 
@@ -162,8 +167,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T12:16:11.809Z
-Stopped at: Completed 08-06-PLAN.md
+Last session: 2026-06-10T00:00:00Z
+Stopped at: Completed 08-07-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed
