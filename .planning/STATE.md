@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
+milestone: v1.1
+milestone_name: Smart Input & Word Wrap
 status: idle
-stopped_at: Completed Phase 08 — Session History
-last_updated: "2026-06-10T14:00:00.000Z"
+stopped_at: Milestone v1.1 started — defining requirements
+last_updated: "2026-06-10T16:32:00.000Z"
 last_activity: 2026-06-10
 progress:
-  total_phases: 8
-  completed_phases: 7
-  total_plans: 29
-  completed_plans: 29
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,9 +25,10 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 
 ## Current Position
 
-Phase: 08 (session-history) — COMPLETE
-Status: All 8 phases done; v1.0 milestone achieved
-Last activity: 2026-06-10
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements for v1.1
+Last activity: 2026-06-10 — Milestone v1.1 started
 
 Progress: [████░░░░░░] 44%
 

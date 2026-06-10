@@ -65,6 +65,16 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - Social sharing of arrangements — outside the solving workflow
 - Haptic feedback — deferred to keep v1 scope tight
 
+## Current Milestone: v1.1 Smart Input & Word Wrap
+
+**Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
+
+**Target features:**
+- Smart grid input: accept letters, comma/space-separated words, and mixed letter+number formats
+- Tile pre-fill: letters in the input are placed into tiles automatically
+- Word wrap: long words wrap onto a continuation row within the same logical word
+- Input tooltip: ⓘ icon beside the input field explaining supported formats
+
 ## Context
 
 - Primary use case: crossword puzzle solving (filling a multi-word answer slot)
@@ -102,4 +112,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-10 after v1.0 milestone*
+*Last updated: 2026-06-10 — v1.1 milestone started*
