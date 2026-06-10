@@ -4,7 +4,9 @@ import com.example.xwordhelper.data.db.SessionDao
 import com.example.xwordhelper.data.db.SessionEntity
 import kotlinx.coroutines.flow.Flow
 
-class RoomSessionRepository(private val dao: SessionDao) : SessionRepository {
+class RoomSessionRepository(
+    private val dao: SessionDao,
+) : SessionRepository {
     override fun observeAllSessions(): Flow<List<SessionEntity>> = dao.observeAll()
 
     override suspend fun saveSession(session: SessionEntity): Long = dao.insert(session)

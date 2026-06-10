@@ -26,4 +26,12 @@ sealed class GridIntent {
     data object Backspace : GridIntent()
 
     data object ClearKeyboardRequested : GridIntent()
+
+    data class SwitchSession(
+        val id: Long,
+    ) : GridIntent()
+
+    data class DeleteSession(
+        val id: Long,
+    ) : GridIntent()
 }
