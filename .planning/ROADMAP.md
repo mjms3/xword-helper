@@ -3,6 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1–8 (shipped 2026-06-10) · [Archive](.planning/milestones/v1.0-ROADMAP.md)
+- 🚧 **v1.1 Smart Input & Word Wrap** — Phases 9–12 (in progress)
 
 ## Phases
 
@@ -20,6 +21,65 @@
 
 </details>
 
+### 🚧 v1.1 Smart Input & Word Wrap (In Progress)
+
+**Milestone Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
+
+- [ ] **Phase 9: Parser Foundation** — Pure `ParseSmartInput.kt` + full test suite; unblocks all other v1.1 phases
+- [ ] **Phase 10: Pre-fill** — `PrefillTiles` ViewModel intent + reducer; users see letters appear in tiles on submission
+- [ ] **Phase 11: Word Wrap** — Long words wrap onto continuation rows; drag-and-drop works across all rows
+- [ ] **Phase 12: Input Help** — ⓘ icon beside input field opens format guide dialog
+
+## Phase Details
+
+### Phase 9: Parser Foundation
+**Goal**: The smart input parser correctly classifies and decodes every supported input format, fully covered by unit tests, unblocking all downstream v1.1 work.
+**Depends on**: Phase 8
+**Requirements**: *(none owned — pure enabler; user-observable delivery in Phase 10)*
+**Success Criteria** (what must be TRUE):
+  1. `ParseSmartInput.kt` exists as a pure Kotlin file with no ViewModel or Compose imports
+  2. All 9 existing `ParseWordLengthsTest` regression cases pass against the new parser
+  3. Unit tests cover pure letters, comma-separated, space-separated, letters+numeric suffix, numeric prefix+letters, `_` blank placeholder, surplus discard, deficit padding, and numeric-only passthrough
+  4. `./gradlew ktlintCheck detekt` passes with zero violations on the new file (detekt `ReturnCount` satisfied via `when` expression + `classifyToken`)
+**Plans**: TBD
+
+### Phase 10: Pre-fill
+**Goal**: Users can type or paste any supported letter/length format into the input field and see tiles pre-populated immediately on submission, with the keyboard not opening.
+**Depends on**: Phase 9
+**Requirements**: INPUT-01, INPUT-02, INPUT-03, INPUT-04, INPUT-05, INPUT-06, INPUT-07, INPUT-08, INPUT-09, INPUT-10
+**Success Criteria** (what must be TRUE):
+  1. Typing a plain letter string (e.g. "decanters") and submitting creates a single-word grid with all tiles filled
+  2. Typing comma- or space-separated groups creates a multi-word grid with each word's tiles filled independently
+  3. Mixed letter+number formats (numeric suffix or prefix) produce the declared word lengths with letters distributed correctly
+  4. Surplus letters are silently discarded; deficit leaves trailing tiles empty; pre-filled tiles are unfixed (draggable)
+  5. Existing numeric-only input (e.g. "7,3") continues to create an empty grid without regression; `PrefillTiles` intent is included in `isTileModifyingIntent()` so pre-filled tiles auto-save
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 11: Word Wrap
+**Goal**: Words with more tiles than fit on one screen row wrap onto continuation rows, with drag-and-drop working correctly across all rows on device.
+**Depends on**: Phase 8 (independent of Phase 10)
+**Requirements**: WRAP-01, WRAP-02, WRAP-03, WRAP-04, WRAP-05
+**Success Criteria** (what must be TRUE):
+  1. A 15-letter word renders across multiple rows with no horizontal scroll and no tile overlap
+  2. Continuation rows of the same word have tighter vertical spacing than the gap between distinct words
+  3. Tile size and gap formula is identical across main and continuation rows of the same word
+  4. Dragging a tile from one row to another row of the same wrapped word completes the swap correctly
+  5. Rotating the device recomputes the wrap layout without resetting any tile letters or fixed state
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 12: Input Help
+**Goal**: Users can discover all supported input formats via an ⓘ icon that opens a concise format guide dialog.
+**Depends on**: Phase 9
+**Requirements**: HELP-01, HELP-02, HELP-03
+**Success Criteria** (what must be TRUE):
+  1. An ⓘ icon is visible beside the word-length input field at all times
+  2. Tapping the icon opens a dialog listing all supported formats with concrete examples
+  3. The input field placeholder text is brief and does not attempt to list formats inline
+**Plans**: TBD
+**UI hint**: yes
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -32,3 +92,7 @@
 | 6. Fix / Unfix | v1.0 | 1/1 | Complete | 2026-06-08 |
 | 7. Polish | v1.0 | 3/3 | Complete | 2026-06-09 |
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
+| 9. Parser Foundation | v1.1 | 0/? | Not started | - |
+| 10. Pre-fill | v1.1 | 0/? | Not started | - |
+| 11. Word Wrap | v1.1 | 0/? | Not started | - |
+| 12. Input Help | v1.1 | 0/? | Not started | - |

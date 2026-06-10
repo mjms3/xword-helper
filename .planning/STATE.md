@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
 status: idle
-stopped_at: Milestone v1.1 started — defining requirements
-last_updated: "2026-06-10T16:32:00.000Z"
+stopped_at: Roadmap created — v1.1 phases 9-12 defined
+last_updated: "2026-06-10T16:45:00.000Z"
 last_activity: 2026-06-10
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -18,25 +18,25 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-20)
+See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** v1.0 shipped — planning next milestone
+**Current focus:** v1.1 Smart Input & Word Wrap — roadmap ready, planning Phase 9
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Phase 9 — Parser Foundation (not started)
 Plan: —
-Status: Defining requirements for v1.1
-Last activity: 2026-06-10 — Milestone v1.1 started
+Status: Roadmap defined; ready for `/gsd:plan-phase 9`
+Last activity: 2026-06-10 — v1.1 roadmap created (phases 9–12)
 
-Progress: [████░░░░░░] 44%
+Progress: [████░░░░░░] 44% (v1.0 complete; v1.1 0/4 phases)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 0
+- Total plans completed: 0 (v1.1)
 - Average duration: —
 - Total execution time: 0 hours
 
@@ -149,26 +149,34 @@ Recent decisions affecting current work:
 - [Phase 08-07]: Room.databaseBuilder placed before setContent in MainActivity.onCreate; viewModelFactory DSL is the sole GridViewModel construction path
 - [Phase 08-07]: fallbackToDestructiveMigration() accepted for Phase 8 — session data is a scratch pad
 - [Phase 08-07]: Auto-save triggers on every tile state change (not only word-length change) so persisted session is always current
+- [v1.1 Roadmap]: Parser location follows `ui/Parse*.kt` pattern — `ParseSmartInput.kt` is pure Kotlin, no ViewModel/Compose imports
+- [v1.1 Roadmap]: `PrefillTiles` must be added to `isTileModifyingIntent()` — omission is silent (no compile error); test-first
+- [v1.1 Roadmap]: `wordRanges` must remain one `IntRange` per logical word — wrap is render-only, never encoded in data model
+- [v1.1 Roadmap]: detekt `ReturnCount` pitfall for multi-branch parser — use `when` expression + `classifyToken()` named function
+- [v1.1 Roadmap]: Word wrap uses manual `computeRowChunks()` not `FlowRow` — circular tile-size dependency confirmed analytically
+- [v1.1 Roadmap]: Tooltip approach is `AlertDialog`, not `TooltipBox` — avoids gesture conflict with tile double-tap; stable API
 
 ### Roadmap Evolution
 
 - Phase 8 added: session history — multiple saved anagrams, switching between them, persistence across app closures (2026-06-09)
+- Phases 9–12 added: v1.1 Smart Input & Word Wrap (2026-06-10)
 
 ### Pending Todos
 
-- **Max word length cap:** 24dp minimum tile size imposes an effective max of ~11 letters per word on this device (328dp usable / 28dp per tile+gap ≈ 11). Consider in Phase 8 — options: lower min further, scrollable row, or dynamic two-row wrap.
-- **History bottom sheet fixed-letter UX:** Fixed letters shown in dark green text in the session label — functional but subtle. Consider a more prominent treatment (e.g. badge, underline, bold, or a coloured tile chip) in a future polish pass.
+- **Max word length cap for parser:** Research suggests 26 as upper bound; confirm exact cap before Phase 9 test writing
+- **`_` wildcard confirmed in scope:** INPUT-06 confirms blank placeholder — include in Phase 9 parser tests
+- **compose-dnd multi-row drag smoke test:** MEDIUM confidence on drag-across-wrapped-rows — manual device test required in Phase 11
+- **History bottom sheet fixed-letter UX:** Fixed letters shown in dark green text — UX improvement deferred to a future milestone (UX-01)
 
 ### Blockers/Concerns
 
-- Phase 5 (Drag and Drop): `compose-dnd` 0.5.0 fitness for free-form swap grid is unvalidated — spike required before committing; fallback is raw `Modifier.pointerInput`
-- Phase 3 (Grid Rendering): Tile sizing fixed (quick task 260606-egy): gap-aware formula, 24dp min, 56dp max — validated on physical device 2026-06-06
-- Phase 01-01: org.gradle.java.home is machine-specific path (JBR in PyCharm) — other devs may need openjdk-21-jdk or their own JDK path
+- Phase 11 (Word Wrap): `compose-dnd` drag across wrapped rows is unverified on device — MEDIUM confidence; smoke test mandatory before marking Phase 11 complete
+- Phase 10 (Pre-fill): `PrefillTiles` must be added to `isTileModifyingIntent()` — silent omission risk; write test asserting auto-save first
 
 ## Session Continuity
 
 Last session: 2026-06-10T00:00:00Z
-Stopped at: Completed 08-07-PLAN.md
+Stopped at: v1.1 roadmap created — phases 9–12 defined
 Resume file: None
 
 ### Quick Tasks Completed

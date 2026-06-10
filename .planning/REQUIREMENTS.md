@@ -62,34 +62,32 @@ Tracked for later milestones; not in v1.1 roadmap.
 
 ## Traceability
 
-*Populated by gsd-roadmapper during roadmap creation.*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INPUT-01 | — | Pending |
-| INPUT-02 | — | Pending |
-| INPUT-03 | — | Pending |
-| INPUT-04 | — | Pending |
-| INPUT-05 | — | Pending |
-| INPUT-06 | — | Pending |
-| INPUT-07 | — | Pending |
-| INPUT-08 | — | Pending |
-| INPUT-09 | — | Pending |
-| INPUT-10 | — | Pending |
-| WRAP-01 | — | Pending |
-| WRAP-02 | — | Pending |
-| WRAP-03 | — | Pending |
-| WRAP-04 | — | Pending |
-| WRAP-05 | — | Pending |
-| HELP-01 | — | Pending |
-| HELP-02 | — | Pending |
-| HELP-03 | — | Pending |
+| INPUT-01 | Phase 10 | Pending |
+| INPUT-02 | Phase 10 | Pending |
+| INPUT-03 | Phase 10 | Pending |
+| INPUT-04 | Phase 10 | Pending |
+| INPUT-05 | Phase 10 | Pending |
+| INPUT-06 | Phase 10 | Pending |
+| INPUT-07 | Phase 10 | Pending |
+| INPUT-08 | Phase 10 | Pending |
+| INPUT-09 | Phase 10 | Pending |
+| INPUT-10 | Phase 10 | Pending |
+| WRAP-01 | Phase 11 | Pending |
+| WRAP-02 | Phase 11 | Pending |
+| WRAP-03 | Phase 11 | Pending |
+| WRAP-04 | Phase 11 | Pending |
+| WRAP-05 | Phase 11 | Pending |
+| HELP-01 | Phase 12 | Pending |
+| HELP-02 | Phase 12 | Pending |
+| HELP-03 | Phase 12 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 18 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 18 ⚠️
+- Mapped to phases: 18 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-06-10*
-*Last updated: 2026-06-10 — initial v1.1 definition*
+*Last updated: 2026-06-10 — traceability populated by gsd-roadmapper*
