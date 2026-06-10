@@ -41,7 +41,10 @@
   2. All 9 existing `ParseWordLengthsTest` regression cases pass against the new parser
   3. Unit tests cover pure letters, comma-separated, space-separated, letters+numeric suffix, numeric prefix+letters, `_` blank placeholder, surplus discard, deficit padding, and numeric-only passthrough
   4. `./gradlew ktlintCheck detekt` passes with zero violations on the new file (detekt `ReturnCount` satisfied via `when` expression + `classifyToken`)
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 09-01-PLAN.md — TDD: ParseSmartInput.kt + full unit test suite (RED then GREEN)
 
 ### Phase 10: Pre-fill
 **Goal**: Users can type or paste any supported letter/length format into the input field and see tiles pre-populated immediately on submission, with the keyboard not opening.
@@ -92,7 +95,7 @@
 | 6. Fix / Unfix | v1.0 | 1/1 | Complete | 2026-06-08 |
 | 7. Polish | v1.0 | 3/3 | Complete | 2026-06-09 |
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
-| 9. Parser Foundation | v1.1 | 0/? | Not started | - |
+| 9. Parser Foundation | v1.1 | 0/1 | Not started | - |
 | 10. Pre-fill | v1.1 | 0/? | Not started | - |
 | 11. Word Wrap | v1.1 | 0/? | Not started | - |
 | 12. Input Help | v1.1 | 0/? | Not started | - |
