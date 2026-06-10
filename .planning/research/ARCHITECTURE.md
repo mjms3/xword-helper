@@ -1,260 +1,466 @@
-# Architecture Patterns: Letter-Tile Drag-and-Drop Grid
+# Architecture Research: v1.1 — Smart Input & Word Wrap
 
-**Domain:** Interactive letter-tile anagram scratch pad (Android)
-**Researched:** 2026-05-20
-**Confidence:** HIGH (Compose drag-and-drop APIs), MEDIUM (tile state model — derived from established patterns, not a single reference implementation)
-
----
-
-## Recommended Architecture
-
-MVI (Model–View–Intent) with a single ViewModel exposing an immutable `UiState` snapshot. Unidirectional data flow: events flow up via intent functions, state flows down via `StateFlow`. This is the canonical pattern recommended by the Android Developers documentation and is well-suited to an app where gesture events must deterministically mutate a complex tile graph.
-
-```
-User Gesture
-     │
-     ▼
-TileIntent  (sealed class — SwapTiles, ToggleFixed, TypeLetter, …)
-     │
-     ▼
-GridViewModel
-  ├─ reduces intent → new GridUiState
-  └─ emits via StateFlow<GridUiState>
-     │
-     ▼
-GridScreen  (Composable, collects state)
-  └─ TileRow (per word)
-       └─ TileSlot (per slot — drag source + drop target + tap handler)
-```
+**Project:** xword-helper
+**Researched:** 2026-06-10
+**Confidence:** HIGH (all analysis grounded in direct codebase inspection + official Compose APIs)
 
 ---
 
-## Data Model
+## Input Parser
 
-### Core types
+### Location: Pure utility function in `ui/` package (not ViewModel, not composable)
+
+The existing `parseWordLengths(input: String): List<Int>?` lives in `ui/ParseWordLengths.kt` and is already a pure `internal` function with its own test file. The smart parser is a natural extension of this pattern, not a new architectural layer.
+
+**Do not move parsing into the ViewModel.** The ViewModel's `handleSetWordLengths` already receives a `List<Int>` — it knows nothing about raw strings. Parsing is UI-layer responsibility: the composable interprets the user's raw text into a typed value and dispatches the typed intent. This boundary is clean and already tested.
+
+**The new parser returns a richer result type** because smart input now carries both lengths *and* optional initial letters:
 
 ```kotlin
-// One slot in the grid. Flat — no nested word objects needed at this level.
-data class TileState(
-    val index: Int,          // absolute position across all words (0-based)
-    val letter: Char?,       // null = empty slot
-    val isFixed: Boolean,    // true = light-green, cannot be drag source
+// ui/ParseSmartInput.kt
+data class ParsedInput(
+    val wordLengths: List<Int>,
+    val initialLetters: List<List<Char?>>   // outer = word, inner = slot (null = empty)
 )
 
-// The full grid. Words are encoded as a list of lengths; slots are flat.
-data class GridUiState(
-    val wordLengths: List<Int>,          // e.g. [7, 3]
-    val tiles: List<TileState>,          // length == sum(wordLengths)
-    val draggingIndex: Int? = null,      // which slot is currently being dragged
-)
+internal fun parseSmartInput(input: String): ParsedInput?
 ```
 
-**Why flat tiles list, not nested `Word → List<Tile>`?**
+The `ParsedInput.initialLetters` is a jagged list: `initialLetters[wordIndex][slotIndex]` gives the pre-filled `Char?` for that slot. An empty inner list or all-nulls means no pre-fill for that word.
 
-A flat list with absolute indices is the simplest structure for drag-and-drop:
-- Swapping two tiles anywhere in the grid is `tiles.swap(i, j)` — one operation, no word-boundary concern.
-- Word boundaries for display are derived on-the-fly: `wordLengths.scan(0, Int::plus)` produces start indices; each `TileRow` receives a `tiles.subList(start, end)` slice.
-- A nested model forces you to translate between (wordIndex, slotIndex) and absolute index in gesture handlers — adds complexity with no benefit.
+### Data Flow
 
-**Concrete example for "7,3":**
+```
+User types "CATS 3"
+        │
+        ▼
+WordLengthInput.onSubmit(rawText)
+        │
+        ▼
+parseSmartInput(rawText)         ← pure function in ui/ package
+        │
+        ├─ null  → no-op (invalid input, show error or ignore)
+        │
+        └─ ParsedInput(wordLengths=[4,3], initialLetters=[['C','A','T','S'],[null,null,null]])
+                │
+                ▼
+        GridScreen calls:
+          viewModel.handleIntent(SetWordLengths(parsedInput.wordLengths))
+          // then pre-fill letters if any (see Tile Pre-fill section)
+```
+
+### New / Modified Components
+
+| Component | Status | Change |
+|-----------|--------|--------|
+| `ui/ParseSmartInput.kt` | NEW | Replaces `ParseWordLengths.kt` or adds alongside it |
+| `ui/ParseWordLengthsTest.kt` → `ui/ParseSmartInputTest.kt` | NEW/EXTENDED | Full test coverage for new formats |
+| `ui/WordLengthInput.kt` | MODIFIED | Wire `parseSmartInput` instead of `parseWordLengths`; update label/placeholder text |
+| `ui/GridScreen.kt` | MODIFIED | Call pattern changes (see Tile Pre-fill section) |
+
+**Recommendation: add `ParseSmartInput.kt` as a new file** rather than modifying `ParseWordLengths.kt`. This keeps the old parser available for tests during transition and makes the new parser's scope explicit. Remove `ParseWordLengths.kt` once all call sites are migrated.
+
+### Supported Input Formats
+
+Research-driven inference from the milestone description ("letters, comma/space-separated words, mixed letter+number formats"):
+
+| Input | Result |
+|-------|--------|
+| `"7,3"` | lengths=[7,3], no pre-fill (backward compat) |
+| `"cats,dog"` | lengths=[4,3], pre-fill=CATS/DOG |
+| `"CATS 3"` | lengths=[4,3], pre-fill=CATS/none |
+| `"C_TS 3"` | lengths=[4,3], pre-fill=C_TS with blank at index 1 |
+| `"7"` | lengths=[7], no pre-fill |
+| `"cats"` | lengths=[4], pre-fill=CATS |
+
+The parsing strategy: split on comma or whitespace (respecting the grouping intent), then for each token determine if it is: (a) a pure integer → word-length-only, (b) a pure letter string → word-length = string.length, pre-fill = chars, (c) a letter string with `_` → word-length = string.length, blanks at `_` positions.
+
+Edge cases to handle in tests: mixed case (coerce to uppercase), numbers mixed into letter strings (ambiguous — treat entire token as letter-count), empty tokens.
+
+---
+
+## Tile Pre-fill
+
+### MVI Integration: New intent `PrefillTiles`, dispatched immediately after `SetWordLengths`
+
+The cleanest MVI approach is a **second intent** dispatched synchronously after `SetWordLengths` when parsed letters are present. This preserves the single-responsibility of each intent.
+
+**Do not extend `SetWordLengths` to carry letters.** The `handleSetWordLengths` handler already has a coroutine launch for session persistence. Tacking letter data onto the same intent merges two distinct concerns (grid structure vs. initial content) and makes the handler harder to unit-test independently.
+
+**Call site in `GridScreen`:**
 
 ```kotlin
-GridUiState(
-    wordLengths = listOf(7, 3),
-    tiles = listOf(
-        TileState(0, 'C', isFixed = true),
-        TileState(1, 'R', isFixed = false),
-        TileState(2, 'O', isFixed = false),
-        TileState(3, 'S', isFixed = false),
-        TileState(4, 'S', isFixed = false),
-        TileState(5, null, isFixed = false),
-        TileState(6, null, isFixed = false),
-        TileState(7, 'W', isFixed = false),
-        TileState(8, 'O', isFixed = false),
-        TileState(9, 'R', isFixed = false),
-    ),
-    draggingIndex = null,
-)
-```
-
-`draggingIndex` is set when a drag begins so every `TileSlot` can render itself as a valid drop target (highlight, scale-up hint).
-
----
-
-## Component Boundaries
-
-| Component | Responsibility | Communicates With |
-|-----------|----------------|-------------------|
-| `GridViewModel` | Holds `GridUiState`; reduces all intents; no Compose dependency | Exposed via `StateFlow` to `GridScreen` |
-| `GridScreen` | Top-level composable; collects state; owns no logic | Reads `GridUiState`; calls ViewModel intent functions |
-| `TileRow` | Renders one word's worth of tiles as a `Row`; clips sublist from flat tiles | Receives `List<TileState>` slice + callbacks |
-| `TileSlot` | Individual tile; applies drag source, drop target, and tap modifiers | Fires `onDragStart(index)`, `onDrop(targetIndex)`, `onToggleFixed(index)` |
-| `WordLengthInput` | Text field for "7,3" input; parses and validates lengths | Fires `onGridSpecified(wordLengths: List<Int>)` to ViewModel |
-| `GestureCoordinator` (optional helper object) | If gesture logic gets complex, encapsulate hit-test math (finding which slot an Offset lands in) | Used by `TileSlot` or `GridScreen`; pure functions, no state |
-
-No component below `GridViewModel` touches business logic. `TileSlot` fires raw events; the ViewModel decides whether a swap is legal (e.g. source tile is fixed → reject).
-
----
-
-## Data Flow Direction
-
-```
-WordLengthInput
-    onGridSpecified(List<Int>) ──────────────────────────────► GridViewModel
-                                                                    │
-TileSlot                                                            │ emits
-    onDragStart(sourceIndex) ──────────────────────────────► GridViewModel
-    onDrop(targetIndex)      ──────────────────────────────► GridViewModel
-    onToggleFixed(index)     ──────────────────────────────► GridViewModel
-    onTypeLetter(index, ch)  ──────────────────────────────► GridViewModel
-                                                                    │
-                                                             StateFlow<GridUiState>
-                                                                    │
-GridScreen ◄────────────────────────────────────────────────────────┘
-    │
-    ├─ TileRow (word 0) ◄── tiles[0..6]
-    │      └─ TileSlot × 7
-    └─ TileRow (word 1) ◄── tiles[7..9]
-           └─ TileSlot × 3
-```
-
-State only ever flows one direction. There is no direct sibling communication between `TileSlot` instances.
-
----
-
-## Gesture Handling
-
-### Drag-and-drop (Compose built-in API — HIGH confidence)
-
-Use `Modifier.dragAndDropSource` + `Modifier.dragAndDropTarget` from `androidx.compose.foundation.draganddrop` (stable since Compose 1.6 / API introduced in 1.5).
-
-- `dragAndDropSource`: wraps the tile, encodes `sourceIndex` in `ClipData` as plain text.
-- `dragAndDropTarget`: applied to every slot; `shouldStartDragAndDrop` accepts the MIME type; `onDrop` decodes the source index and fires `onDrop(sourceIndex, targetIndex)`.
-- `draggingIndex` in `GridUiState` is set in `onDragStart` and cleared in `onDragEnd` / `onDrop`. Every slot recomposes with a highlight while dragging is active.
-
-### Fix / unfix (long press or double tap)
-
-Use `Modifier.combinedClickable(onLongClick = { onToggleFixed(index) }, onDoubleClick = { onToggleFixed(index) })`.
-
-`combinedClickable` is the correct abstraction: it provides haptic feedback, accessibility semantics, and does not conflict with `dragAndDropSource` because they sit on separate modifier nodes. Do NOT nest `detectTapGestures` inside the same `pointerInput` block as a drag detector — that causes the second detector to never execute. The separation is: `dragAndDropSource` handles drag initiation; `combinedClickable` handles tap/long-press.
-
-### Fixed tile guard
-
-`isFixed == true` tiles:
-- Do NOT apply `dragAndDropSource` (or conditionally skip it).
-- Still apply `dragAndDropTarget` — a fixed tile can receive a dropped letter (it moves out of the way — clarify in requirements, but the ViewModel can enforce this).
-- Tap/long-press on a fixed tile unfixes it via the same `combinedClickable`.
-
-### Keyboard / typing input
-
-A separate `TextField` (or `BasicTextField`) at the screen level captures letter input. The ViewModel maps keypresses to slot fills sequentially from the first empty, non-fixed slot.
-
----
-
-## Multi-Word Grid Derivation
-
-Word boundaries are computed from `wordLengths` — no separate data structures needed:
-
-```kotlin
-fun GridUiState.rowRanges(): List<IntRange> {
-    var cursor = 0
-    return wordLengths.map { len ->
-        (cursor until cursor + len).also { cursor += len }
+onWordLengthsSubmitted = { raw ->
+    val parsed = parseSmartInput(raw)
+    if (parsed != null) {
+        viewModel.handleIntent(GridIntent.SetWordLengths(parsed.wordLengths))
+        if (parsed.hasInitialLetters()) {
+            viewModel.handleIntent(GridIntent.PrefillTiles(parsed.initialLetters))
+        }
     }
 }
 ```
 
-`GridScreen` calls `rowRanges()` once per recomposition and passes each slice to a `TileRow`. This is a pure derived computation — keep it in a helper, not the ViewModel (it is view logic).
+Because `SetWordLengths` produces its new `GridUiState` synchronously (the coroutine only handles session persistence, not the state update — confirmed by reading `handleSetWordLengths`), the `PrefillTiles` intent dispatched on the very next line sees the freshly-built empty tile list. No race condition.
+
+### New Intent
+
+```kotlin
+// GridIntent.kt — add one variant
+data class PrefillTiles(
+    val letters: List<List<Char?>>  // letters[wordIndex][slotIndex]
+) : GridIntent()
+```
+
+### ViewModel Reducer
+
+```kotlin
+is GridIntent.PrefillTiles -> handlePrefillTiles(state, intent.letters)
+```
+
+```kotlin
+private fun handlePrefillTiles(
+    state: GridUiState,
+    letters: List<List<Char?>>,
+): GridUiState {
+    if (letters.isEmpty() || state.wordRanges.isEmpty()) return state
+    val updatedTiles = state.tiles.toMutableList()
+    letters.forEachIndexed { wordIndex, wordLetters ->
+        val range = state.wordRanges.getOrNull(wordIndex) ?: return@forEachIndexed
+        wordLetters.forEachIndexed { slotOffset, char ->
+            val flatIndex = range.first + slotOffset
+            if (flatIndex in updatedTiles.indices && char != null) {
+                updatedTiles[flatIndex] = updatedTiles[flatIndex].copy(letter = char)
+            }
+        }
+    }
+    return state.copy(tiles = updatedTiles.toList())
+}
+```
+
+### State Changes
+
+| Field | Change |
+|-------|--------|
+| `GridUiState` | No new fields. `PrefillTiles` only mutates `tiles`. |
+| `GridIntent` | Add `PrefillTiles(letters: List<List<Char?>>)` |
+
+### Session Persistence Trigger
+
+`PrefillTiles` must be added to `isTileModifyingIntent()` in `GridViewModel` so that pre-filled tiles are auto-saved to the session. Without this, a session created from a smart input string would persist as empty tiles.
+
+```kotlin
+private fun isTileModifyingIntent(intent: GridIntent): Boolean =
+    intent is GridIntent.TypeLetter ||
+        intent is GridIntent.Backspace ||
+        intent is GridIntent.SwapTiles ||
+        intent is GridIntent.ToggleFixed ||
+        intent is GridIntent.PrefillTiles   // ← add this
+```
+
+### Cursor Placement After Pre-fill
+
+After `PrefillTiles`, the cursor should advance to the first empty slot (first tile where `letter == null`). This can be done in the `PrefillTiles` reducer by computing the new `cursorIndex`:
+
+```kotlin
+val firstEmpty = updatedTiles.indexOfFirst { it.letter == null }.takeIf { it >= 0 } ?: 0
+return state.copy(tiles = updatedTiles.toList(), cursorIndex = firstEmpty)
+```
 
 ---
 
-## Anti-Patterns to Avoid
+## Word Wrap
 
-### Nested word model in state
-**What:** `data class Word(val slots: List<TileState>)` → `GridUiState(val words: List<Word>)`
-**Why bad:** Every gesture handler must translate `(wordIdx, slotIdx)` to absolute index. Swap across word boundaries requires mutating two nested lists. Adds 50 lines of index math for zero benefit at this scale.
-**Instead:** Flat tile list + derived row ranges.
+### Compose Layout Approach: Evaluated
 
-### Mutable list in state
-**What:** `val tiles: MutableList<TileState>` in `GridUiState`
-**Why bad:** Compose uses structural equality to detect changes. Mutating in place does not trigger recomposition. This is a silent bug and common trap.
-**Instead:** Always produce a new list: `tiles.toMutableList().apply { ... }.toList()`.
+Three candidates were evaluated:
 
-### Gesture logic in composables
-**What:** Swap decision logic (is source fixed? is target occupied?) inside `TileSlot` or `GridScreen`
-**Why bad:** Untestable, hard to reason about, breaks unidirectional flow
-**Instead:** Composables fire raw intents with indices. `GridViewModel` decides whether the swap is valid.
+#### Option A: `FlowRow` (stable in Compose Foundation 1.8+ / BOM 2025.04.01+)
 
-### Single pointerInput block for multiple detectors
-**What:** `pointerInput(Unit) { detectDragGestures(…); detectTapGestures(…) }`
-**Why bad:** Only the first `detect*` coroutine ever runs — second is silently unreachable
-**Instead:** Chain separate `pointerInput` modifier instances or use `combinedClickable` alongside `dragAndDropSource` as described above.
+`FlowRow` (no `@ExperimentalLayoutApi` annotation on the non-overflow overload — confirmed stable as of BOM 2025.04.01, and the project uses BOM 2026.04.01) automatically wraps children when they overflow the available width.
 
-### Storing Offset as tile position
-**What:** Each tile tracks its screen `Offset` for free positioning
-**Why bad:** For a fixed-grid scratch pad, tiles live in defined slots. Free-float position is unnecessary complexity and breaks the slot model. Drag visual feedback (the dragged tile follows the finger) is handled by Compose's built-in drag shadow, not by mutating slot state.
-**Instead:** Slots are fixed-grid. Only `draggingIndex` (which slot is being dragged) is transient state.
+**Problem with FlowRow for this use case:** `FlowRow` wraps *items* individually. In this grid, each item is a tile (say 48dp wide). A 15-letter word with 4dp gaps = 15 × 48 + 14 × 4 = 776dp — much wider than a typical phone (360–430dp). FlowRow would wrap individual tiles onto new lines, which is exactly the visual goal.
+
+**However, there is a critical drag-and-drop complication.** The `compose-dnd` library (currently at version 0.4.0 in the project — note `libs.versions.toml` shows `composeDnd = "0.4.0"`, not 0.5.0 as the CLAUDE.md mentions) draws its drag ghost in an overlay above the `DragAndDropContainer`. It uses each `DraggableItem`'s screen-relative position to anchor the ghost. This calculation does not depend on the parent layout being a single `Row`. FlowRow's multi-row wrapping is transparent to compose-dnd because the library reads composable positions after layout, not during it.
+
+**The real FlowRow problem is tile-size calculation.** The current `TileGrid` uses `BoxWithConstraints` to compute `tileSizeDp` based on the *longest word*:
+```kotlin
+val longestWord = uiState.wordLengths.maxOrNull() ?: 1
+val rawTileSize = (maxWidth - TILE_HORIZONTAL_GAP * (longestWord - 1)) / longestWord
+```
+This assumes all tiles in a word fit on a single row. With FlowRow, the actual row length depends on how many tiles fit before wrapping, which itself depends on `tileSizeDp` — a circular dependency.
+
+#### Option B: `LazyVerticalGrid`
+
+`LazyVerticalGrid` is designed for equal-cell grids with a fixed number of columns or a fixed cell size. It does not naturally model "7 tiles, then gap, then 3 tiles" — word boundaries become invisible. Drag-and-drop with `LazyVerticalGrid` is also known to have coordinate offset issues because lazy items are laid out in a scrolling viewport, and ghost positions must account for scroll offset. **Ruled out.** This would require a full architecture change for a layout that provides no benefit over the manual approach.
+
+#### Option C: Manual Row Chunking (Recommended)
+
+Pre-compute wrap breakpoints in a pure function. For each word, calculate how many tiles fit per row given the target tile size, then render each chunk as a separate `Row` (the existing layout primitive).
+
+```kotlin
+// Pure function — no Compose dependency
+fun computeRowChunks(
+    wordLength: Int,
+    tileSizeDp: Float,
+    tileGapDp: Float,
+    availableWidthDp: Float,
+): List<Int> {
+    val tilesPerRow = maxOf(1, ((availableWidthDp + tileGapDp) / (tileSizeDp + tileGapDp)).toInt())
+    return buildList {
+        var remaining = wordLength
+        while (remaining > 0) {
+            val chunk = minOf(remaining, tilesPerRow)
+            add(chunk)
+            remaining -= chunk
+        }
+    }
+}
+```
+
+Then in the composable:
+
+```kotlin
+val chunks = computeRowChunks(wordLength, tileSizeDp.value, TILE_HORIZONTAL_GAP.value, maxWidth.value)
+var tileOffset = wordRange.first
+chunks.forEach { chunkSize ->
+    Row(horizontalArrangement = Arrangement.spacedBy(TILE_HORIZONTAL_GAP)) {
+        repeat(chunkSize) { _ ->
+            DraggableTile(flatIndex = tileOffset, ...)
+            tileOffset++
+        }
+    }
+    Spacer(modifier = Modifier.height(TILE_HORIZONTAL_GAP)) // continuation row gap
+}
+```
+
+### Recommended Approach: Manual Row Chunking (Option C)
+
+**Rationale:**
+
+1. **Tile size calculation remains deterministic.** The circular dependency problem of FlowRow (tile size depends on row length, row length depends on tile size) is avoided because chunking is computed *after* `tileSizeDp` is determined by `BoxWithConstraints`.
+
+2. **Composition with compose-dnd remains identical.** Each `DraggableTile` is still a `DraggableItem` + `dropTarget` composable inside the same `DragAndDropContainer`. The drag ghost positioning is unaffected because compose-dnd reads screen-relative positions post-layout.
+
+3. **`computeRowChunks` is a pure function** — fully unit-testable without Compose test rules. FlowRow wrapping is an implicit runtime behavior that is harder to assert in tests.
+
+4. **The existing tile size logic is preserved.** `BoxWithConstraints` still computes `tileSizeDp` from the longest word. For a wrapped word, `longestWord` should be interpreted as "the number of tiles that fit on one row when tiling at TILE_MIN_SIZE" — which is naturally what `coerceIn(TILE_MIN_SIZE, TILE_MAX_SIZE)` enforces.
+
+5. **Visual continuity cue.** Wrapped rows should be indented slightly (e.g., `Modifier.padding(start = tileSizeDp / 2)`) to signal they are a continuation of the same word, not a separate word. This indent is trivially added to continuation rows in the manual approach. With FlowRow, expressing "first row has no indent but subsequent rows do" requires custom `FlowRowScope` logic.
+
+### Impact on Existing TileGrid / TileRow
+
+The current `TileGrid` private composable (in `GridScreen.kt`) has this structure:
+```
+BoxWithConstraints {
+    DragAndDropContainer {
+        Column {
+            uiState.wordRanges.forEachIndexed { wordIndex, range ->
+                Row { range.forEach { DraggableTile(...) } }
+            }
+        }
+    }
+}
+```
+
+Changes required:
+
+1. **Replace the inner `Row` per word with a `Column` of chunked `Row`s** per word. The outer `Column` per word stays; each word now renders one or more `Row`s.
+
+2. **`tileSizeDp` calculation stays the same** (`BoxWithConstraints` + coerce). No change needed here — the tile-size logic already handles "tiles are at minimum size" naturally.
+
+3. **Word gap (`WORD_ROW_SPACING`)** still separates *words*. Continuation row gap (smaller, e.g. `TILE_HORIZONTAL_GAP`) separates continuation rows within the same word. Introduce a new constant: `private val CONTINUATION_ROW_SPACING = 4.dp`.
+
+4. **The `DraggableTile` composable itself is unchanged.** It still takes `flatIndex`, `tileSizeDp`, etc.
+
+5. **`TileRow` as a separate composable** — the codebase does not currently have an explicit `TileRow` composable (the row rendering is inlined in `TileGrid`). No refactor needed; the chunking logic is added inline.
+
+### Tile Size for Wrapped Words
+
+Current formula: `(maxWidth - gap × (longestWord - 1)) / longestWord`
+
+For wrapped words, the *visual* longest row is `tilesPerRow` (the chunk size), not `longestWord`. Tiles should be sized to fill the row when there are `tilesPerRow` tiles on it, not when all tiles are on one row.
+
+The updated formula after introducing wrap:
+```kotlin
+val longestWord = uiState.wordLengths.maxOrNull() ?: 1
+val rawTileSize = (maxWidth - TILE_HORIZONTAL_GAP * (longestWord - 1)) / longestWord
+val tileSizeDp = rawTileSize.coerceIn(TILE_MIN_SIZE, TILE_MAX_SIZE)
+// If tileSizeDp == TILE_MIN_SIZE, word will wrap — that's correct behavior
+// If tileSizeDp > TILE_MIN_SIZE, word fits on one row — no wrap needed
+```
+
+This is unchanged from v1.0. The `coerceIn` already handles the "too many tiles" case: if `rawTileSize < TILE_MIN_SIZE`, tiles are clamped to `TILE_MIN_SIZE` and the word wraps. The chunking function reads `tileSizeDp` after clamping to compute how many tiles fit per row.
+
+---
+
+## Input Tooltip
+
+### Component Approach: `Box` with `IconButton` + `AlertDialog` or `Popup`
+
+The ⓘ icon lives in `WordLengthInput.kt` (or immediately adjacent to it in `GridScreen.kt`). Two approaches:
+
+#### Option A: Trailing Icon in `OutlinedTextField`
+
+`OutlinedTextField` accepts a `trailingIcon` parameter. An `IconButton` + `Icons.Default.Info` (or `Icons.Outlined.Info`) icon here is the most compact placement and requires zero layout changes.
+
+```kotlin
+OutlinedTextField(
+    ...
+    trailingIcon = {
+        IconButton(onClick = { tooltipVisible = true }) {
+            Icon(Icons.Outlined.Info, contentDescription = "Input format help")
+        }
+    },
+)
+```
+
+State: `var tooltipVisible by remember { mutableStateOf(false) }` lives in `WordLengthInput` composable (or hoisted to `GridScreen` if the dialog needs access to it from tests).
+
+#### Option B: `TooltipBox` (Material3 Compose)
+
+`TooltipBox` from Material3 (`androidx.compose.material3`) is available in the current BOM. It renders a persistent or long-press tooltip. However, `TooltipBox` is annotated `@ExperimentalMaterial3Api` as of Material3 1.4.0 (the current BOM version). For a format guide (multiple lines of text), a plain `AlertDialog` or `ModalBottomSheet` is more appropriate than a tooltip.
+
+### Recommended: Trailing icon in `OutlinedTextField` + `AlertDialog` for the format guide
+
+The format guide has multiple lines of examples and benefits from a dialog's dismiss-on-tap-outside behavior. A tooltip is too small.
+
+```kotlin
+// In WordLengthInput or extracted FormatGuideDialog composable
+if (tooltipVisible) {
+    AlertDialog(
+        onDismissRequest = { tooltipVisible = false },
+        title = { Text("Accepted formats") },
+        text = {
+            Text(
+                "7,3        — two empty words\n" +
+                "cats,dog   — pre-fill letters\n" +
+                "CATS 3     — one pre-filled, one empty\n" +
+                "C_TS 3     — blank at _ position"
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { tooltipVisible = false }) { Text("Got it") }
+        },
+    )
+}
+```
+
+New component: `ui/FormatGuideDialog.kt` (optional extraction). Can be inlined in `WordLengthInput.kt` if brevity is preferred.
+
+`tooltipVisible` state lives in `WordLengthInput` — no need to hoist it to the ViewModel (it is pure UI state with no persistence requirement).
 
 ---
 
 ## Suggested Build Order
 
-Dependencies define the order. Nothing can be tested without a compilable state model, and gesture handling cannot be validated without a visible grid.
+Dependencies between the four features determine the order. The parser is a prerequisite for pre-fill; pre-fill does not block word wrap; word wrap does not block the tooltip. This enables partial parallelism.
 
-### Phase 1 — State model and ViewModel (no UI)
-Build `TileState`, `GridUiState`, and `GridViewModel` with all intent functions. Write unit tests for every mutation: type letters, swap tiles, toggle fixed, reject swap of fixed tile. This is the fastest feedback loop and catches data model mistakes before they are baked into composables.
+### Phase 1 (Parser foundation)
 
-**Depends on:** Nothing.
-**Unblocks:** Everything.
+**Build: `ParseSmartInput` + tests**
 
-### Phase 2 — Static grid rendering
-Build `GridScreen`, `TileRow`, `TileSlot` displaying tiles from a hardcoded `GridUiState`. No gestures yet. Validate that the flat-list-to-row-slices derivation is correct visually. Validate tile visual states (empty, letter, fixed-green).
+- Create `ui/ParseSmartInput.kt` with `ParsedInput` data class and `parseSmartInput()` function
+- Full unit-test coverage: all supported formats, edge cases, invalid input
+- No ViewModel or composable changes yet
 
-**Depends on:** Phase 1 (needs `GridUiState` shape).
-**Unblocks:** Phase 3 and 4 can proceed in parallel after this.
+**Why first:** Everything else depends on correct parsing. Isolating this as pure unit-testable Kotlin is the fastest way to verify correctness before any UI is involved. The parser is the most combinatorially complex piece — test it in isolation.
 
-### Phase 3 — Word length input
-Build `WordLengthInput`, wire `onGridSpecified` to ViewModel, confirm grid resizes correctly. This is a thin slice that validates the input→state→render loop end-to-end.
+### Phase 2 (Pre-fill plumbing)
 
-**Depends on:** Phase 2.
+**Build: `GridIntent.PrefillTiles` + ViewModel reducer + `GridScreen` wiring**
 
-### Phase 4 — Typing input
-Wire keyboard input to sequential slot filling. Validates the most common interaction path before introducing gesture complexity.
+- Add `PrefillTiles` to `GridIntent.kt`
+- Add `handlePrefillTiles` reducer to `GridViewModel.kt`
+- Add `PrefillTiles` to `isTileModifyingIntent()`
+- Update `GridScreen.kt` to call `parseSmartInput` and dispatch both intents
+- Unit tests: `PrefillTilesTest` in `GridViewModelTest` (or sibling file)
 
-**Depends on:** Phase 2.
+**Why second:** Pre-fill requires the parser (Phase 1) and the ViewModel change is isolated to a new reducer branch. Word wrap can be built in parallel or after this — it does not depend on pre-fill.
 
-### Phase 5 — Drag and drop
-Add `dragAndDropSource` / `dragAndDropTarget` to `TileSlot`. Implement `draggingIndex` highlight. Wire `onDrop` to ViewModel swap. Test cross-word drags.
+### Phase 3 (Word wrap layout)
 
-**Depends on:** Phase 2 (slots must exist). Phase 1 ViewModel must handle `SwapTiles` intent.
-**Risk:** Gesture interaction between `dragAndDropSource` and `combinedClickable` — needs manual device testing, not just unit tests.
+**Build: `computeRowChunks` utility + modified `TileGrid` in `GridScreen.kt`**
 
-### Phase 6 — Fix / unfix gesture
-Add `combinedClickable` with long-press and double-tap. Wire to `ToggleFixed` intent. Confirm fixed tiles cannot be dragged.
+- Create `computeRowChunks()` as a pure function (can live in `ui/TileGridLayout.kt` or inline)
+- Unit tests for `computeRowChunks`: various word lengths, tile sizes, screen widths
+- Modify `TileGrid` composable: replace single `Row` per word with chunked `Column` of `Row`s
+- Add `CONTINUATION_ROW_SPACING` constant
+- Manual device test: long word (e.g. 15 letters) wraps correctly; drag-and-drop still works across wrapped rows
 
-**Depends on:** Phase 5 (drag must be working to validate the guard).
+**Why third:** Can be built after or in parallel with Phase 2. The layout change is self-contained in `TileGrid`. The only coupling with pre-fill is that both touch `GridScreen` — sequence them to avoid merge conflicts if building solo.
+
+### Phase 4 (Tooltip)
+
+**Build: ⓘ icon in `WordLengthInput` + `FormatGuideDialog`**
+
+- Add `trailingIcon` to `OutlinedTextField` in `WordLengthInput.kt`
+- Add `FormatGuideDialog` (inline or extracted)
+- Update label/placeholder text to hint at new smart input formats
+
+**Why last:** Pure UI addition with no ViewModel dependency. Can be built any time after Phase 1 (since the format guide content depends on knowing what formats are supported). Low risk, low effort.
+
+### Summary Table
+
+| Phase | Deliverable | Depends On | Unblocks |
+|-------|-------------|------------|----------|
+| 1 | `ParseSmartInput` + tests | Nothing | 2, 3, 4 |
+| 2 | `PrefillTiles` intent + reducer + `GridScreen` wiring | Phase 1 | — |
+| 3 | `computeRowChunks` + wrapped `TileGrid` | Phase 1 (for label text only), independent otherwise | — |
+| 4 | Tooltip + `FormatGuideDialog` | Phase 1 (for format list) | — |
+
+Phases 2, 3, and 4 can be built in any order after Phase 1.
 
 ---
 
-## Scalability Considerations
+## Integration Map: What Changes vs What is New
 
-This app has no backend and no multi-screen navigation. Scalability concerns are entirely about grid size.
+### New Files
 
-| Concern | At current scale (≤20 tiles) | If scale grows |
-|---------|------------------------------|----------------|
-| Recomposition cost | Negligible; Compose skips unchanged `TileSlot` composables if inputs are equal | Add `key(tile.index)` in `LazyRow` / `Row` if profiler flags excessive recomposition |
-| State size | Entire `GridUiState` is a few dozen bytes | Not a concern; no database, no persistence |
-| Gesture hit testing | Simple bounding-box match by slot index | Still simple; grid is regular |
+| File | Purpose |
+|------|---------|
+| `ui/ParseSmartInput.kt` | Smart input parser returning `ParsedInput` |
+| `ui/ParseSmartInputTest.kt` | Unit tests for parser |
+
+### Modified Files
+
+| File | Change |
+|------|--------|
+| `intent/GridIntent.kt` | Add `PrefillTiles(letters: List<List<Char?>>)` variant |
+| `viewmodel/GridViewModel.kt` | Add `handlePrefillTiles` reducer; add `PrefillTiles` to `isTileModifyingIntent()` |
+| `viewmodel/GridViewModelTest.kt` | Add pre-fill reducer tests |
+| `ui/GridScreen.kt` | Update `onWordLengthsSubmitted` lambda to use `parseSmartInput`; dispatch `PrefillTiles` if letters present; update `TileGrid` to use chunked rows |
+| `ui/WordLengthInput.kt` | Add `trailingIcon` (ⓘ button); update label/placeholder; add `tooltipVisible` state + `FormatGuideDialog` |
+
+### Unchanged Files
+
+| File | Reason |
+|------|--------|
+| `model/GridUiState.kt` | No new state fields needed |
+| `model/Tile.kt` | No change to tile data model |
+| `ui/TileCard.kt` | No change to individual tile rendering |
+| `ui/TileGridInput.kt` | No change to keyboard capture |
+| `data/` (all) | No persistence changes |
+
+---
+
+## Confidence Assessment
+
+| Area | Confidence | Basis |
+|------|------------|-------|
+| Parser location and return type | HIGH | Direct inspection of existing `ParseWordLengths.kt` pattern; pure function in `ui/` is established project precedent |
+| `PrefillTiles` as separate intent | HIGH | `handleSetWordLengths` source read — state update is synchronous; session persistence is async coroutine; dispatching two intents sequentially is safe |
+| Manual row chunking over FlowRow | HIGH | Circular tile-size dependency with FlowRow confirmed by analysis; compose-dnd ghost positioning confirmed layout-agnostic (reads screen-relative positions post-layout) |
+| compose-dnd drag ghost behavior with multi-row layout | MEDIUM | Inferred from library architecture (DragAndDropContainer overlay + onGloballyPositioned); no direct test of FlowRow + compose-dnd in the existing codebase |
+| Tooltip as AlertDialog | HIGH | Material3 `TooltipBox` is `@ExperimentalMaterial3Api`; `AlertDialog` is stable and well-suited to multi-line format guide content |
+| `FlowRow` stability | HIGH | Confirmed stable (non-overflow overload) in BOM 2025.04.01+; project uses 2026.04.01 |
 
 ---
 
 ## Sources
 
-- [Drag and drop — Jetpack Compose | Android Developers](https://developer.android.com/develop/ui/compose/touch-input/user-interactions/drag-and-drop) — HIGH confidence, official docs
-- [Compose UI Architecture | Android Developers](https://developer.android.com/develop/ui/compose/architecture) — HIGH confidence, official docs
-- [Tap and press — Jetpack Compose | Android Developers](https://developer.android.com/develop/ui/compose/touch-input/pointer-input/tap-and-press) — HIGH confidence, official docs
-- [Understand gestures — Jetpack Compose | Android Developers](https://developer.android.com/develop/ui/compose/touch-input/pointer-input/understand-gestures) — HIGH confidence, official docs
-- [MVI Unidirectional Data Flow with Jetpack Compose (Medium, May 2025)](https://medium.com/@jecky999/unidirectional-data-flow-udf-in-jetpack-compose-with-mvi-architecture-a-complete-guide-with-35efc50e45fb) — MEDIUM confidence, community article
-- [MVI vs MVVM in Compose — DZone](https://dzone.com/articles/compose-architecture-mvi-vs-mvvm) — MEDIUM confidence
-- [Reordering List via drag-and-drop — Medium](https://medium.com/@artemsi93/reordering-list-via-drag-n-drop-in-jetpack-compose-cfb8c63ccf9b) — MEDIUM confidence, community pattern
-- [compose-dnd library (MohamedRejeb)](https://github.com/MohamedRejeb/compose-dnd) — MEDIUM confidence, reference implementation for cross-composable DnD
+- Project codebase direct inspection: `GridIntent.kt`, `GridViewModel.kt`, `GridScreen.kt`, `ParseWordLengths.kt`, `TileCard.kt`, `TileGridInput.kt`, `GridUiState.kt`, `libs.versions.toml` — HIGH confidence
+- [FlowRow API Reference — composables.com](https://composables.com/jetpack-compose/androidx.compose.foundation/foundation-layout/composable-functions/FlowRow/api) — FlowRow stable overload signature confirmed, updated 2026-06-04 — HIGH confidence
+- [What's new in Jetpack Compose April '25 release](https://android-developers.googleblog.com/2025/04/whats-new-in-jetpack-compose-april-25.html) — FlowRow stable in BOM 2025.04.01 — HIGH confidence
+- [compose-dnd GitHub repository](https://github.com/MohamedRejeb/compose-dnd) — Library architecture reference — MEDIUM confidence
+- [Android Compose MVI Architecture — official docs](https://developer.android.com/develop/ui/compose/architecture) — Unidirectional data flow pattern — HIGH confidence

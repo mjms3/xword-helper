@@ -1,316 +1,98 @@
-# Domain Pitfalls: Android Drag-and-Drop Letter Tile App
+# Pitfalls Research: v1.1 Smart Input & Word Wrap
 
-**Domain:** Android gesture-heavy tile grid UI (Jetpack Compose)
-**Researched:** 2026-05-20
-**Scope:** Xword Helper — anagram scratch pad with drag-and-drop, fixed/unfixed tiles, multi-row grid
-
----
-
-## Critical Pitfalls
-
-Mistakes that cause rewrites or major functionality loss.
+**Domain:** Android Jetpack Compose — adding smart input parsing, tile pre-fill, word wrap, and tooltip to an existing gesture-heavy tile grid app
+**Researched:** 2026-06-10
+**Scope:** Adding features to an existing v1.0 app with compose-dnd 0.4.0, flat tile index scheme, detekt/ktlint hooks, and AGP 9.2.0 constraints
+**Overall confidence:** HIGH (codebase inspected directly; pitfalls derived from actual code structure, not generic advice)
 
 ---
 
-### Pitfall 1: Combining Gesture Detectors in a Single `pointerInput` Block
+## Input Parsing
 
-**What goes wrong:** Two gesture detectors placed inside one `Modifier.pointerInput { }` block silently fail. The first `detect*` call suspends the coroutine indefinitely; every detector after it is unreachable dead code. No error is thrown — the second gesture simply never fires.
-
-This is directly relevant because the app needs `detectDragGesturesAfterLongPress` (drag) AND `detectTapGestures` (double-tap to toggle fix). If both are placed in one block, one will silently not work.
-
-**Why it happens:** Each `detect*` function is a suspending function that occupies the coroutine. The Compose gesture system doesn't chain them automatically.
-
-**Consequences:** The fix/unfix double-tap gesture appears broken while drag works, or vice versa, depending on order — with no diagnostic output to explain why.
-
-**Prevention:**
-- Use separate chained `Modifier.pointerInput` instances for each detector:
-  ```kotlin
-  Modifier
-      .pointerInput(Unit) { detectDragGesturesAfterLongPress(...) }
-      .pointerInput(Unit) { detectTapGestures(onDoubleTap = { ... }) }
-  ```
-- Alternatively, drop down to `awaitEachGesture` with manual pointer tracking for full control over the long-press → drag → double-tap decision tree.
-
-**Warning signs:** A gesture works in isolation but stops working when a second gesture is added. No crash or warning.
-
-**Phase:** Foundation / gesture layer (whichever phase introduces the fix-toggle and drag together).
+| Pitfall | Risk | Prevention | Phase |
+|---------|------|------------|-------|
+| **Ambiguous "7 A" format** — space-separated input where some tokens are numbers and some are letters is inherently ambiguous: "7 A" could mean `[length=7, prefill="A"]` or `[length=7, length=a(invalid)]`. The existing `parseWordLengths()` splits on comma only; adding space as a delimiter without a disambiguation rule produces silent wrong parses. | HIGH — wrong grid created with no error, user confused | Define unambiguous tokenisation rules before writing regex: numbers-only tokens are lengths, letter-only tokens are prefill strings, mixed tokens trigger a specific branch. Write the grammar as a decision table first, then implement. | Input parsing phase |
+| **"abc" parsed as length** — the current `parseWordLengths()` returns null for non-numeric tokens, which is correct for v1.0. A "smart" parser that also accepts letters must not regress this: `"abc"` should produce `[length=3, prefill="abc"]`, not null — but the existing `ParseWordLengthsTest` tests the old null-returning contract. Adding the new format without updating those tests will cause either false failures or a silent contract break. | HIGH — existing tests fail or old tests pass but now verify wrong behavior | Treat the 9 existing `ParseWordLengthsTest` cases as a regression suite. New tests cover the new accepted formats. Confirm each old test still asserts the right outcome under the new parser. | Input parsing phase |
+| **Very long input crashing tile allocation** — if a user pastes a long string (e.g. 50 characters), the smart parser may produce `[length=50]` or `[prefill=50-char-string]`. A 50-tile grid with the current `TILE_MIN_SIZE = 24.dp` and `TILE_HORIZONTAL_GAP = 4.dp` needs at least `(24+4)*50 - 4 = 1396dp` — wider than any phone screen. The tile-sizing formula `rawTileSize = (maxWidth - gap*(n-1)) / n` will produce a very small or negative value before the `coerceIn(24.dp, 56.dp)` clamp rescues it. But 50 tiles on one row is unusable. | MEDIUM — UI is technically functional but incomprehensible | Add a max-word-length guard in the parser (e.g. reject lengths > 26). Document the limit. This is also motivation for word wrap (see Word Wrap section). | Input parsing phase |
+| **Empty prefill field after number** — input like `"7,"` already works in v1.0 (trailing comma ignored). Input like `"7, "` (trailing space token) currently returns `[7]` because `"".toIntOrNull()` is null. Under a smart parser that handles letter tokens, `" ".trim()` is empty and must also be silently dropped, not parsed as `[length=0, prefill=""]`. Ensure whitespace-only tokens are filtered before letter/number dispatch. | LOW — likely already handled by trim(), but verify | Explicit test case: `"7, "` → `[7]` (not `[7, empty-word]`). | Input parsing phase |
+| **detekt ReturnCount on the new parser function** — the smart parser will have branches for: pure-number token, pure-letter token, mixed token (e.g. "7A"), empty token. That is at least 4 branches that could each return, hitting detekt's `ReturnCount` limit of 2. The existing `parseWordLengths()` is only 9 lines and uses `ifEmpty { null }` — the new version will be significantly longer. | HIGH — pre-commit hook blocks the commit | Use `when` expression (not `if/return` chains) to stay within ReturnCount. Extract token classification into a named function (`classifyToken(token: String): TokenType`). Declare all magic numbers (max length, etc.) as named constants at file scope. | Input parsing phase |
 
 ---
 
-### Pitfall 2: Stale State Captured in `pointerInput` Lambda
+## Tile Pre-fill
 
-**What goes wrong:** `Modifier.pointerInput(Unit)` with `Unit` as the key never restarts the gesture coroutine after initial composition. Any mutable state captured at composition time — such as the `isFixed` flag for a tile, the tile's current index, or the grid configuration — is frozen to its initial value for the lifetime of the composable. Dragging a tile updates state but the gesture handler still reads the old value.
-
-**Why it happens:** Using `Unit` as key is idiomatic for "start once, never restart." It is correct only when the lambda never reads state that can change between gestures.
-
-**Consequences:** A tile drag handler reads a stale `isFixed = false` even after the user fixed the tile. Dragging a fixed tile moves it when it should not.
-
-**Prevention:**
-- For state that changes but should not restart the coroutine, use `rememberUpdatedState`:
-  ```kotlin
-  val currentIsFixed by rememberUpdatedState(tile.isFixed)
-  Modifier.pointerInput(Unit) {
-      detectDragGesturesAfterLongPress(
-          onDragStart = { if (currentIsFixed) cancel() ... }
-      )
-  }
-  ```
-- For state whose change should restart the handler entirely, pass it as the key: `pointerInput(tile.isFixed) { ... }`.
-
-**Warning signs:** Gesture behavior matches the tile's state at the moment it was last composed, not its current state. Fixed tiles can still be dragged after the first interaction cycle.
-
-**Phase:** Gesture layer / tile state model.
+| Pitfall | Risk | Prevention | Phase |
+|---------|------|------------|-------|
+| **Pre-fill silently skipping fixed tiles** — the existing `handleTypeLetter()` overwrites the tile at `cursorIndex` unconditionally (no fixed-tile guard on the write path). `handleSwapTiles()` does guard against fixed tiles. Pre-fill dispatched via repeated `TypeLetter` intents will overwrite fixed letters that the user had locked. A pre-fill path must check `tile.isFixed` before writing. | HIGH — destroys user's locked letters with no warning | In the pre-fill reducer (or in a new `BulkFill` intent), check `tile.isFixed` for each target slot. Skip fixed slots and advance to the next open slot rather than overwriting. This requires a new cursor-advance loop, not just N sequential `TypeLetter` intents. | Tile pre-fill phase |
+| **Cursor position after pre-fill is undefined** — after bulk-filling N tiles, the cursor should land on the first unfilled slot (or tile N+1 if all slots are filled). If the pre-fill code dispatches individual `TypeLetter` intents via a loop, each intent triggers a separate `saveCurrentSession()` coroutine launch (see `isTileModifyingIntent()`). N=10 means 10 concurrent Room writes for one user action. | HIGH — excessive DB writes; cursor ends up at last-dispatched index, not "first unfilled slot" | Introduce a single `BulkFill(letters: List<Char>)` intent that the reducer handles atomically: one state update, one save. Cursor is set to the first empty slot after fill in the same state update. | Tile pre-fill phase |
+| **Session auto-save on every tile change fires N times for pre-fill** — `isTileModifyingIntent()` currently triggers `saveCurrentSession()` for `TypeLetter`, `Backspace`, `SwapTiles`, and `ToggleFixed`. If pre-fill is implemented as N `TypeLetter` intents (one per letter), `saveCurrentSession()` launches N coroutines, each writing the full session JSON to Room. For a 15-letter grid, that is 15 Room writes in rapid succession. Room handles this gracefully at the DB layer (serialised writes) but wastes cycles and risks interleaving with ongoing session switches. | MEDIUM — performance degradation, possible write interleaving | A `BulkFill` intent (single atomic state update) means `saveCurrentSession()` fires once. Alternatively, debounce saves: track a dirty flag and save on a 300ms idle timer using `viewModelScope.launch { delay(300); if (dirty) save() }`. Bulk intent is cleaner for this app's pattern. | Tile pre-fill phase |
+| **Keyboard auto-dismiss after pre-fill lands in wrong state** — the existing `TileGridInput.handleBufferChange()` dismisses the keyboard when `cursorIndex + 1 > tiles.lastIndex`. If pre-fill positions the cursor at the last tile, the next user keypress will try to dismiss the keyboard before placing the letter. Pre-fill that fills the entire grid should dismiss immediately; partial pre-fill should not. | MEDIUM — keyboard dismisses prematurely or not at all | The `BulkFill` reducer checks whether the new cursor is past `lastIndex` and sets `keyboardRequested = false` / triggers dismiss. Do not rely on the per-keystroke dismiss path for bulk fills. | Tile pre-fill phase |
+| **Pre-fill advancing cursor past a word boundary** — `wordRanges` encodes word boundaries (e.g. for "7,3": `[0..6, 7..9]`). Pre-fill for a space-separated input like `"CHICKEN SOUP"` must fill word 1 with "CHICKEN" and word 2 with "SOUP", not concatenate them into a single stream. The cursor-advance loop must respect word boundaries. | HIGH — letters spill into the wrong word | Pre-fill logic must be word-aware: for each word's token, fill within that word's `IntRange` only. Do not use the flat cursor-advance from `TileGridInput`; implement a word-boundary-aware fill in the new intent reducer. | Tile pre-fill phase |
 
 ---
 
-### Pitfall 3: Mutable List Mutation Not Triggering Recomposition
+## Word Wrap
 
-**What goes wrong:** Tile state held in a `mutableListOf()` or `ArrayList` — and passed to `mutableStateOf` — does not trigger recomposition when items inside the list are mutated in place (e.g., swapping indices or toggling `isFixed`). Compose tracks object references, not structural equality of contents.
-
-**Why it happens:** `mutableStateOf(myMutableList)` only observes whether the reference changes. Calling `list[i] = newTile` replaces content but keeps the same list object. Compose sees no change and skips recomposition.
-
-**Consequences:** The grid visually freezes or shows stale positions after a drag-and-drop swap. The logical state has changed but the UI has not updated.
-
-**Prevention:**
-- Model tile state as `State<List<Tile>>` (immutable list) via `mutableStateOf`:
-  ```kotlin
-  var tiles by mutableStateOf(listOf(...))
-  // Mutation:
-  tiles = tiles.toMutableList().also { it[from] = it[to].also { _ -> it[to] = it[from] } }.toList()
-  ```
-- Or use `mutableStateListOf()` from Compose, which wraps a `SnapshotStateList` that does track structural mutations.
-- Never call `.clear()`, `.add()`, or index assignment on a plain `MutableList` held behind `mutableStateOf`.
-
-**Warning signs:** Drag completes without any visual update; adding a debug log shows the state object was modified but `recomposition count` did not increment.
-
-**Phase:** State model — must be correct before gesture layer is built on top.
+| Pitfall | Risk | Prevention | Phase |
+|---------|------|------------|-------|
+| **compose-dnd 0.4.0 key collision when one logical word splits into two display rows** — `DraggableItem` and `dropTarget` both use `key = flatIndex`. This is correct and unique when each word is one row. When a 15-letter word wraps onto two display rows (e.g. row A: indices 0–9, row B: indices 10–14), the `key` values in both rows are still the flat indices (0–14), which remain globally unique. There is no collision. However, if word wrap is implemented by inserting a new `IntRange` into `wordRanges` per continuation row (e.g. splitting `0..14` into `0..9` and `10..14`), the data model changes break the existing `SwapTiles` index arithmetic which expects one `IntRange` per logical word. | HIGH — either drag indices become mismatched across rows, or the session's `wordRanges` is stored with continuation rows and the session restore logic reconstructs the wrong grid | Word wrap must be a purely visual/layout concern, not a data model change. `wordRanges` must stay as one `IntRange` per logical word. The grid rendering layer splits the range into display rows; the data model never sees the split. `DraggableTile` still uses `flatIndex` (unique across the entire tile list) as its key. | Word wrap phase |
+| **Tile size inconsistency across continuation rows** — the current sizing formula is `rawTileSize = (maxWidth - TILE_HORIZONTAL_GAP * (longestWord - 1)) / longestWord`. This makes all tiles the same size, keyed off the longest word. When word wrap is introduced, the "logical word length" fed into this formula must be the original word length (e.g. 15), not the display-row length (e.g. 10 or 5). If continuation rows mistakenly use the row length as `n`, tiles in continuation rows will be larger than tiles in the primary row, breaking visual consistency. | HIGH — tiles visibly different sizes in the same word | Compute tile size once from `uiState.wordLengths.maxOrNull()` (as today). Pass the same `tileSizeDp` to all rows including continuation rows. The wrap-row rendering loop must receive `tileSizeDp` from the outer `BoxWithConstraints`, not recompute it. | Word wrap phase |
+| **When to wrap: fixed threshold vs. screen-width formula** — the current layout renders each word on one row regardless of length. Word wrap must decide when to break. A hard threshold (e.g. "wrap if word > 10 letters") breaks at different points on a phone vs. a tablet. The screen-width formula already used for tile sizing can derive the natural break point: if `rawTileSize < TILE_MIN_SIZE`, the word does not fit and must wrap. Using this formula ensures wrapping happens at exactly the point where tiles would otherwise shrink below minimum size. | MEDIUM — wrapping on tablet where it is unnecessary, or not wrapping on small screen where it is | Derive the wrap threshold from the tile sizing formula: `tilesPerRow = floor((maxWidth + gap) / (TILE_MIN_SIZE + gap))`. Break the word into chunks of `tilesPerRow`. This is deterministic, screen-aware, and consistent with the existing min-size constraint. | Word wrap phase |
+| **`BoxWithConstraints` subcomposition overhead on orientation change** — the current `TileGrid` uses `BoxWithConstraints` to get `maxWidth`. `BoxWithConstraints` uses `SubcomposeLayout` internally, which composes children during the measure pass. On orientation change, `maxWidth` changes and all children recompose. For a small grid this is fine. For a wrapped grid with many rows, this triggers recomposition of all tile rows. This is not a correctness issue but can cause a visible layout flash on rotate. | LOW — minor jank only; not a functional bug | No action required for an MVP. If jank is observed on device, replace `BoxWithConstraints` with a custom `Layout` that reads `constraints.maxWidth` directly, avoiding subcomposition. | Word wrap phase |
+| **Drag ghost does not visually cross row boundary** — compose-dnd 0.4.0's `draggableContent` ghost is positioned within the `DragAndDropContainer`. If the container is a `Column` of rows and the ghost is sized to `tileSizeDp`, the ghost renders correctly within the container bounds. However, if the drag starts on row A and the user drags to row B, the ghost must travel across the inter-row spacer. The `DragAndDropContainer` wraps the entire `Column`, so the ghost can travel freely. This should work correctly — but it must be verified: the container must wrap the entire multi-row grid, not just a single row. | MEDIUM — ghost clips at row boundary if container is misplaced | Ensure `DragAndDropContainer` wraps the outermost `Column` containing all rows, as it currently does in `TileGrid`. Do not move `DragAndDropContainer` into the per-word loop. Smoke-test drag from first row to last row on a wrapped word. | Word wrap phase |
 
 ---
 
-### Pitfall 4: Long-Press to Drag vs. Double-Tap to Fix: Timing Conflict
+## Tooltip
 
-**What goes wrong:** Long press (to initiate drag) and double-tap (to toggle fix) share a common first gesture: a short finger press. The double-tap detector introduces a deliberate delay — it must wait to confirm whether a second tap follows before firing `onDoubleTap`. During this wait window, if the user holds slightly too long, the long-press threshold fires first and the drag starts instead of the fix toggle.
-
-**Why it happens:** `detectTapGestures` waits the double-tap timeout (~300 ms) before resolving a single tap as confirmed. `detectDragGesturesAfterLongPress` fires after the platform long-press threshold (~400–500 ms). The windows are close and platform-dependent.
-
-**Consequences:** Users trying to double-tap to fix a tile accidentally start dragging it; users trying to drag accidentally toggle fixed state. The interaction model feels unreliable.
-
-**Prevention:**
-- Make the two gestures more distinct: long press for drag is well-established; use a **single long-press** (with visual hold indicator) to toggle fix, rather than double-tap. This moves fix-toggle to the same gesture family as drag and gives each gesture a clear threshold.
-- If double-tap is kept: drop to `awaitEachGesture` + manual pointer tracking to precisely control which gesture wins based on timing, movement threshold, and tap count. Do not use the two separate `detect*` approach for this combination.
-- Validate the gesture model with real users early — before gesture logic is locked.
-
-**Warning signs:** QA reports "fixed tile moved" or "drag started by accident." Tester comments that tapping quickly sometimes drags.
-
-**Phase:** Gesture design — decide gesture model in the design phase before Phase 1 implementation.
+| Pitfall | Risk | Prevention | Phase |
+|---------|------|------------|-------|
+| **`TooltipBox` uses `@ExperimentalMaterial3Api` in Material3 < 1.4.0** — the project uses Compose BOM 2026.04.01 which maps to Material3 1.4.0 stable. In 1.4.0, `TooltipBox`/`PlainTooltip` were promoted to stable. However, if the BOM is not the exact one in use or if the developer checks the wrong source, they may add `@OptIn(ExperimentalMaterial3Api::class)` unnecessarily. More critically, if for any reason the BOM is downgraded (e.g. to resolve another conflict), the tooltip code breaks at compile time without the annotation. | LOW — compile error only, easy to fix | Use `TooltipBox` + `PlainTooltip` without `@OptIn` against BOM 2026.04.01. Add a comment noting the stable promotion. Pin the BOM and do not downgrade without auditing tooltip API stability. | Tooltip phase |
+| **Long-press tooltip trigger conflicts with tile double-tap gesture** — `TooltipBox` with `enableUserInput = true` (the default) intercepts long-press events to show the tooltip. If the ⓘ icon is near the `WordLengthInput` field and the user long-presses in that area, the tooltip fires. This is the correct behavior for the ⓘ icon. However, the double-tap gesture on tiles uses `PointerEventPass.Final` — if the tooltip were accidentally placed over the tile grid, the `enableUserInput` long-press intercept could consume events before the tile double-tap fires. | HIGH if misplaced, LOW if ⓘ is beside the input field only | Place the ⓘ icon strictly beside `WordLengthInput` (as a trailing icon or adjacent `IconButton`), not over the tile grid area. If using `TooltipBox` directly, set `enableUserInput = false` and trigger the tooltip programmatically on icon click instead, to eliminate any gesture competition. | Tooltip phase |
+| **Tooltip content clipped or off-screen on small phones** — `PlainTooltip`'s default `maxWidth` is 200dp. The tooltip content describing all supported formats ("7,3", "CHICKEN SOUP", "7A 3B") may exceed 200dp on wrap. The default `positionProvider` places the tooltip above or below the anchor but does not guarantee it stays within screen bounds on narrow phones (< 360dp width) or when the anchor is at the top of the screen. | MEDIUM — tooltip text truncated or rendered off-screen | Set explicit `maxWidth` on `PlainTooltip` (e.g. `maxWidth = 280.dp`). Use `TooltipDefaults.rememberPlainTooltipPositionProvider()` which handles the common cases. Test on a 360dp-wide screen (Pixel 4a equivalent) and verify the full tooltip is visible. | Tooltip phase |
+| **Tooltip not dismissing on back gesture (Android 13+ predictive back)** — the Material3 `PlainTooltip` auto-dismisses after ~1 second or on tap-outside. It does not respond to the Android back gesture by default. On Android 13+ with gesture navigation, users may swipe back expecting to dismiss the tooltip; instead, the back gesture navigates away from the activity. | LOW — only affects the back-swipe interaction path; tooltip auto-dismisses anyway | Since plain tooltips auto-dismiss within 1 second, the back-gesture issue is cosmetic. If a rich tooltip is used instead (persistent until dismissed), wire `tooltipState.dismiss()` to a `BackHandler`. For a plain tooltip used for ⓘ format help, no action is needed. | Tooltip phase |
+| **Tooltip accessibility: `contentDescription` on ⓘ IconButton required** — the ⓘ icon button must have a `contentDescription` for TalkBack users (e.g. `"Show input format help"`). Without it, TalkBack announces "unlabelled button." The tooltip content itself is not read by TalkBack unless it is a `RichTooltip` with focusable content. | MEDIUM — fails basic accessibility; affects Play Store quality rating | Set `contentDescription = "Show input format help"` on the `IconButton`. The tooltip popup itself does not need a separate description. Verify with TalkBack on device. | Tooltip phase |
+| **detekt LongParameterList on `WordLengthInput` if ⓘ is inlined** — the current `WordLengthInput` has 2 parameters. Adding `showTooltip: Boolean`, `onTooltipToggle: () -> Unit`, and possibly `tooltipContent: @Composable () -> Unit` risks hitting detekt's `LongParameterList` rule. The `ignoreAnnotated: ['Composable']` exemption in `detekt.yml` covers this rule — but verify the exemption is in place before adding parameters. | LOW — detekt blocks commit; easy to fix by verifying exemption | Check `config/detekt/detekt.yml`: `LongParameterList` already has `ignoreAnnotated: ['Composable']`. Tooltip state (`TooltipState`) should be hoisted to `GridScreenContent` and passed down, keeping `WordLengthInput` as a stateless composable that just renders the ⓘ icon in its `trailingIcon` slot. | Tooltip phase |
 
 ---
 
-### Pitfall 5: Losing the Keystore Before Play Store Enrollment
+## Cross-Cutting Pitfalls (affect multiple phases)
 
-**What goes wrong:** The `.jks` keystore file is the permanent signing identity of the app. If it is lost and the app was not enrolled in Google Play App Signing, no update to an existing Play Store listing is possible. The only recovery path is publishing under a new package name — losing all reviews, ratings, and installs.
-
-**Why it happens:** The keystore is generated once, is not stored by Android Studio or Google, and is easy to leave on a single machine or delete with an old project directory.
-
-**Consequences:** Total loss of the Play Store listing. Recovery via Google is only available if Play App Signing was enrolled before the upload key was lost.
-
-**Prevention:**
-- Enroll in **Google Play App Signing** from the very first release. Google holds the app signing key; the keystore is only used as an "upload key" and can be reset.
-- Immediately back up the keystore to at least two independent locations (password manager, encrypted cloud storage, separate physical drive).
-- Never commit the keystore to version control. Store keystore path and credentials in `local.properties` (gitignored), not in `build.gradle`.
-- Document the keystore alias, store password, and key password in a secure location separate from the file itself.
-
-**Warning signs:** Keystore file lives only inside the project directory or on a single developer's machine.
-
-**Phase:** Pre-release setup — must happen before the first Play Store upload, ideally at project initialization.
+| Pitfall | Risk | Prevention | Phases |
+|---------|------|------------|--------|
+| **`isTileModifyingIntent()` not updated for new intents** — adding a `BulkFill` intent without adding it to `isTileModifyingIntent()` means tile pre-fill never triggers `saveCurrentSession()`. The session silently loses all pre-filled letters on app restart. Conversely, adding a non-tile-modifying intent (e.g. `ShowTooltip`) to that predicate triggers spurious saves. | HIGH for BulkFill omission; LOW for spurious saves | Every new intent must be audited against `isTileModifyingIntent()`. TDD: write a test asserting that `BulkFill` causes `saveCurrentSession()` to fire (via mock repository) before implementing the intent. | Pre-fill + any new intent phase |
+| **`GridUiState` growing to trigger detekt `LongParameterList` on `GridUiState()` calls in tests** — the current `GridUiState` has 5 fields. Word wrap may add a `tilesPerRow: Int` or `wrapThreshold: Int` if the wrap calculation is memoised in the state (though it should not be — see word wrap pitfall above). Each new field added to the data class requires updating all call sites in tests. | LOW — compile errors catch all sites | Do not add word-wrap layout parameters to `GridUiState`. Word wrap is a pure rendering concern derived at composition time from `BoxWithConstraints.maxWidth` and `wordLengths`. Keep `GridUiState` strictly to: tiles, wordRanges, wordLengths, cursorIndex, keyboardRequested. | All phases |
+| **New `GridIntent` variants not added to the `reduce()` `when` expression** — Kotlin's `when` on a sealed class is exhaustive only if the compiler can verify completeness. The current `reduce()` function uses `is GridIntent.*` branches. Adding a new `GridIntent` subtype without adding a `when` branch causes a compile error (good), but only if `when` is used as an expression. If `reduce()` is refactored to use `when` as a statement (with no return value), the missing branch is a silent no-op. | MEDIUM — silent no-op for new intent if `when` is a statement | Keep `reduce()` as a `when` expression (it currently returns `GridUiState`, so the compiler enforces exhaustiveness). Never refactor it to a `when` statement. Any new intent must have a branch; the "no-op" case is `is GridIntent.NewThing -> state`. | All phases |
+| **ktlint trailing-comma rule on new sealed class variants** — the project uses ktlint 14.2.0. Adding `data class BulkFill(val letters: List<Char>) : GridIntent()` to `GridIntent.kt` without a trailing comma on the previous entry may fail ktlint's trailing-comma rule if enabled. Pre-commit hook blocks the commit silently (no clear error about what file failed). | LOW — easy fix; confusing if unfamiliar with ktlint output | Run `./gradlew ktlintCheck` locally before committing any new sealed class entry. The fix is always adding a trailing comma. | All phases |
 
 ---
 
-## Moderate Pitfalls
-
----
-
-### Pitfall 6: Drag-and-Drop Coordinate-to-Tile-Index Mapping Off by One
-
-**What goes wrong:** During a drag, the dragged tile's position is tracked as an absolute screen offset. To determine which slot the tile is hovering over, the code must convert this offset to a (row, column) index. Errors in this calculation — off-by-one from padding, gap, or border-box misalignment — cause the tile to snap to the wrong slot.
-
-**Why it happens:** Tile size, inter-tile spacing, row padding, and the grid container's own offset on screen all contribute to the coordinate mapping. Getting the math right requires careful accounting of all offsets. Compose's `onGloballyPositioned` or `LayoutCoordinates` must be used to get accurate screen positions.
-
-**Prevention:**
-- Calculate hit targets using `LayoutCoordinates.boundsInWindow()` from `onGloballyPositioned`, not manually from tile size and padding.
-- Write unit tests that assert: given tile size X, gap Y, container position Z, coordinate C maps to index I.
-- Add a debug overlay (toggled by a BuildConfig flag) that renders the computed hit box for each tile slot during development.
-
-**Warning signs:** Drag-and-drop works correctly in the center of the grid but drops to adjacent slots near the edges or gaps.
-
-**Phase:** Grid layout + drag layer.
-
----
-
-### Pitfall 7: Touch Target Overlap When Tiles Are Small
-
-**What goes wrong:** Compose's Material components automatically expand touch targets to 48dp × 48dp (the Material accessibility minimum). When tiles are small and densely packed, these invisible expanded touch regions overlap each other. A tap intended for one tile fires on an adjacent tile instead.
-
-**Why it happens:** Compose silently expands interactive composables' touch area to 48dp even when the visible tile is smaller. In a tight grid with 10+ tiles per row, this creates invisible overlapping rectangles.
-
-**Consequences:** Letter input lands on wrong tile; fix toggles the wrong tile; drag picks up the wrong letter.
-
-**Prevention:**
-- Size tiles to at least 48dp × 48dp visually. For a multi-letter grid, this constrains the minimum usable screen width — design the grid layout with this constraint in mind from the start.
-- If tiles must be smaller (landscape, many letters), explicitly disable the invisible touch expansion with `Modifier.minimumInteractiveComponentSize()` being set to a fixed value, and instead rely on the tile's own visible bounds. Accept the trade-off that small tiles are harder to tap.
-- Test on a physical phone in portrait mode with the maximum expected letter count (e.g., 12 tiles in one row).
-
-**Warning signs:** User taps a tile and the wrong tile highlights. Accessibility Scanner reports overlapping touch targets.
-
-**Phase:** Grid layout design.
-
----
-
-### Pitfall 8: Drag Ghost / Shadow Jank from Composition-Phase State Reads
-
-**What goes wrong:** The floating tile shadow drawn while dragging is positioned by reading an `Offset` state that updates every pointer event (many times per frame). If this offset is read during the composition phase (e.g., passed as a direct `Modifier.offset(x, y)` argument), it triggers a full recomposition every frame — causing visible jank on mid-range devices.
-
-**Why it happens:** Compose's rendering pipeline has three phases: composition, layout, and draw. Reading rapidly-changing state in composition forces the most expensive phase to rerun. Reading it in the draw or layout phase is cheaper and skips composition entirely.
-
-**Prevention:**
-- Use the lambda form of `Modifier.offset { IntOffset(x, y) }` so the offset is read in the layout phase, bypassing recomposition.
-- For the draw-phase version: use `Modifier.graphicsLayer { translationX = ...; translationY = ... }`.
-- Keep the dragged tile's position in a `mutableStateOf<Offset>` that composables only read via lambda modifiers.
-
-**Warning signs:** Composable recomposition count spikes in Layout Inspector during a drag. Frame time exceeds 16 ms on a Pixel 5 during drag.
-
-**Phase:** Drag implementation.
-
----
-
-### Pitfall 9: `derivedStateOf` Omitted for Computed Grid State
-
-**What goes wrong:** Values computed from tile state — e.g., "is any tile currently being dragged?", "which slot is the drag hovering over?" — are recomputed on every recomposition if not wrapped in `derivedStateOf`. Because pointer events trigger many state changes per second during a drag, this causes cascading recompositions of composables that only care about coarser changes.
-
-**Why it happens:** Derived values computed inline in composable bodies re-run every time any upstream state changes, even when the derived result has not actually changed.
-
-**Prevention:**
-- Wrap any computed value that changes less frequently than the raw state it derives from in `remember { derivedStateOf { ... } }`.
-- Apply this specifically to: hover-target index, whether the grid has any fixed tiles, whether a drag is active.
-
-**Warning signs:** Layout Inspector shows recompositions of the entire grid on every drag-move event.
-
-**Phase:** State model.
-
----
-
-### Pitfall 10: `performTouchInput` in Compose Tests Does Not Simulate Real Gesture Timing
-
-**What goes wrong:** Compose's `performTouchInput` batches all events in a block and dispatches them before any recomposition occurs. This means a simulated drag-and-drop in a test may not match the actual gesture behavior in production. Specifically, mid-drag state updates (e.g., highlighting the hover target slot) may never be observed during testing.
-
-There is also a known issue (Google Issue Tracker #242221780) where the Compose UI Testing library can interfere with gesture handling in the component under test.
-
-**Why it happens:** The test framework prioritizes determinism over timing fidelity. All events in a `performTouchInput { }` block are resolved to screen coordinates before any of them take effect — which means coordinate-dependent state (e.g., slot highlight) may be computed before the composable has had a chance to recompose with the new drag position.
-
-**Prevention:**
-- Prefer testing the **state model directly** (unit tests on the ViewModel/state holder) for swap logic correctness. Keep gesture integration tests minimal.
-- For gesture integration tests, split `performTouchInput` into separate `down()`, `moveBy()`, `up()` calls with `mainClock.advanceTimeBy()` between them to simulate real timing.
-- Treat gesture integration tests as smoke tests, not as the primary correctness check.
-
-**Warning signs:** A drag-and-drop test passes but the corresponding behavior is broken on device. Or test assertions on intermediate hover state always read the initial value.
-
-**Phase:** Testing strategy — establish before writing any UI tests.
-
----
-
-### Pitfall 11: Neglecting TalkBack Alternative Actions for Drag-and-Drop
-
-**What goes wrong:** Drag-and-drop is physically inaccessible to TalkBack users (and Switch Access users). WCAG 2.5.7 requires a pointer-gesture-based action to have an accessible alternative. If the only way to move a tile is by dragging, the app fails basic accessibility requirements — which also affects Play Store listing quality ratings.
-
-**Why it happens:** Drag-and-drop is built as a visual gesture interaction with no semantic accessibility hook. Compose's `dragAndDropSource`/`dragAndDropTarget` has no built-in TalkBack affordance.
-
-**Prevention:**
-- Add custom accessibility actions via `Modifier.semantics { customActions = listOf(...) }` on each tile. The actions should expose "Move tile left", "Move tile right", "Move to position N" as TalkBack-navigable operations.
-- Test with TalkBack enabled on a real device before every release.
-- This does not have to be production-ready in the first phase, but the state model should be designed to support it (i.e., programmatic tile-swap must be possible, not only gesture-driven).
-
-**Warning signs:** No `semantics` modifier on tile composables. No custom accessibility actions defined. TalkBack announces tiles as "unlabelled".
-
-**Phase:** Accessibility pass — after core gesture behavior is stable.
-
----
-
-## Minor Pitfalls
-
----
-
-### Pitfall 12: Haptic Feedback Missing on Fix-Toggle and Drop
-
-**What goes wrong:** Without haptic feedback on tile-fix toggle and on drop, the interaction feels uncertain — the user is unsure whether their gesture registered. This is especially noticeable when a long-press both starts a drag AND could toggle fix, making users anxious about which action occurred.
-
-**Prevention:**
-- Call `view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)` on drag start.
-- Call `view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)` on fix toggle.
-- In Compose, access via `LocalHapticFeedback.current`.
-- Keep haptic events short (the system handles this; just choose the right constant).
-
-**Phase:** Polish pass.
-
----
-
-### Pitfall 13: Hardcoding Tile Size in dp Without Accounting for System Font Scale
-
-**What goes wrong:** A tile sized to exactly fit a single capital letter at the default font scale overflows when the system font scale is 1.5× or 2×. The letter is clipped inside the tile, making tiles unreadable.
-
-**Prevention:**
-- Use `sp` units for the letter text and give tiles a minimum size in `dp` with content allowed to grow.
-- Test with `System Settings > Accessibility > Font Size` set to largest.
-- Do not set `overflow = TextOverflow.Clip` without a minimum tile size that accommodates scaled text.
-
-**Phase:** Grid layout.
-
----
-
-### Pitfall 14: Gradle `release` Build Variant Using `debug` Keystore
-
-**What goes wrong:** Android Studio's default `release` build type has no `signingConfig` defined, so it falls through to the `debug` keystore. Distributing an APK or AAB signed with the debug keystore to the Play Store will be rejected. The mistake is silent during local builds — the app installs and runs normally.
-
-**Prevention:**
-- Define an explicit `signingConfig` for the `release` build type in `app/build.gradle`.
-- Store keystore credentials in `local.properties` (which is gitignored by default), not hardcoded in the Gradle file.
-- Add a CI check that the release build does not include `debug` in its certificate fingerprint.
-
-**Warning signs:** `./gradlew assembleRelease` completes without error but the certificate in the AAB is the `debug.keystore`.
-
-**Phase:** Release setup (before first Play Store upload).
-
----
-
-## Phase-Specific Warnings
-
-| Phase Topic | Likely Pitfall | Mitigation |
-|-------------|---------------|------------|
-| Gesture model design | Long-press / double-tap timing conflict (Pitfall 4) | Decide gesture vocabulary before writing code |
-| State model | Mutable list not triggering recomposition (Pitfall 3) | Use `mutableStateListOf` or immutable list from day one |
-| State model | Stale closure in `pointerInput` for `isFixed` (Pitfall 2) | Use `rememberUpdatedState` for all captured tile state |
-| Gesture layer | Silent dead code from combining detectors (Pitfall 1) | Separate `pointerInput` blocks per detector |
-| Grid layout | Touch target overlap at small tile sizes (Pitfall 7) | Establish minimum tile size constraint before layout work |
-| Grid layout | Coordinate-to-index mapping errors (Pitfall 6) | Use `LayoutCoordinates.boundsInWindow()`, add debug overlay |
-| Drag implementation | Animation jank from composition-phase offset reads (Pitfall 8) | Lambda modifiers from the first line of drag code |
-| Testing strategy | Compose gesture tests not reflecting real timing (Pitfall 10) | Unit-test state model separately; minimise gesture integration tests |
-| Pre-release | Keystore loss (Pitfall 5) | Play App Signing + backup before first upload |
-| Pre-release | `release` variant signed with debug key (Pitfall 14) | Explicit `signingConfig` in Gradle before any release build |
-| Accessibility pass | Drag has no TalkBack alternative (Pitfall 11) | Design state model to support programmatic swap from day one |
+## Phase-Specific Warning Summary
+
+| Phase Topic | Most Critical Pitfall | Quick Check |
+|-------------|----------------------|-------------|
+| Input parsing | Ambiguous space-vs-comma semantics with mixed letter+number tokens | Write grammar decision table before any code |
+| Input parsing | Regression of existing 9 `ParseWordLengthsTest` cases | Re-run existing tests; update contract, not implementation, if tests must change |
+| Input parsing | detekt `ReturnCount` on multi-branch token classifier | Use `when` expression + named `TokenType` enum |
+| Tile pre-fill | Pre-fill overwrites fixed tiles | Guard every write with `!tile.isFixed` |
+| Tile pre-fill | N Room writes for N pre-filled letters | Use `BulkFill` intent for atomic state update |
+| Tile pre-fill | Word-boundary violation when filling multi-word input | Fill within each word's `IntRange` separately |
+| Word wrap | `wordRanges` data model modified to encode continuation rows | Wrap is layout-only; `wordRanges` stays one-range-per-word |
+| Word wrap | Tile size differs between primary and continuation rows | Compute `tileSizeDp` once from `wordLengths.maxOrNull()` |
+| Word wrap | `DragAndDropContainer` placed inside per-row loop | Container must wrap the entire `Column` of all rows |
+| Tooltip | Long-press tooltip intercept over tile grid | Place ⓘ icon beside input field only; set `enableUserInput = false` if needed |
+| Tooltip | Off-screen on narrow phones | Explicit `maxWidth`; test on 360dp device |
+| Tooltip | Missing `contentDescription` on ⓘ button | TalkBack label required; fails Play Store accessibility scan |
 
 ---
 
 ## Sources
 
-- Android Developers — Understand gestures (Compose): https://developer.android.com/develop/ui/compose/touch-input/pointer-input/understand-gestures
-- Android Developers — Drag and drop (Compose): https://developer.android.com/develop/ui/compose/touch-input/user-interactions/drag-and-drop
-- Android Developers — Follow best practices (performance): https://developer.android.com/develop/ui/compose/performance/bestpractices
-- Android Developers — Accessibility API defaults: https://developer.android.com/develop/ui/compose/accessibility/api-defaults
-- Android Developers — Haptics design principles: https://developer.android.com/develop/ui/views/haptics/haptics-principles
-- Android Developers — App signing: https://developer.android.com/studio/publish/app-signing
-- Google Issue Tracker — Compose UI Testing library breaks gesture handling (#242221780): https://issuetracker.google.com/issues/242221780
-- CVS Health — Minimum Touch Target Size (Compose accessibility): https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/interactions/MinimumTouchTargetSize.md
-- Canopas — Gestures in Jetpack Compose: https://canopas.com/gestures-in-jetpack-compose-all-you-need-to-know-part-1-9d26570e56bb
-- Medium / Artemakis — Reordering list via drag-n-drop in Compose: https://medium.com/@artemsi93/reordering-list-via-drag-n-drop-in-jetpack-compose-cfb8c63ccf9b
-- Android Bug Fix — Combine detectTapGestures and detectDragGesturesAfterLongPress: https://www.androidbugfix.com/2022/07/combine-detecttapgestures-and.html
-- Moldstud — Common Pitfalls in Android App Signing: https://moldstud.com/articles/p-common-pitfalls-in-android-app-signing-and-how-to-avoid-them
-- DEV Community — Keystore Lost = App Dead? Not Anymore: https://dev.to/vaibhav_shakya_e6b352bfc4/keystore-lost-app-dead-not-anymore-heres-the-play-store-fix-you-need-in-2025-12ok
+- Codebase direct inspection: `GridScreen.kt`, `GridViewModel.kt`, `TileGridInput.kt`, `TileCard.kt`, `GridIntent.kt`, `GridUiState.kt`, `ParseWordLengths.kt`, `ParseWordLengthsTest.kt`, `TileGridInputTest.kt`, `TileGridDragTest.kt`, `libs.versions.toml`, `detekt.yml`
+- Android Developers — Tooltip: https://developer.android.com/develop/ui/compose/components/tooltip
+- Android Developers — Compose Material3 release notes (1.4.0 stable): https://developer.android.com/jetpack/androidx/releases/compose-material3
+- detekt docs — Suppressing rules: https://detekt.dev/docs/introduction/suppressing-rules/
+- detekt issue — LongMethod ignoreAnnotated for Composable: https://github.com/detekt/detekt/issues/3887
+- compose-dnd GitHub: https://github.com/MohamedRejeb/compose-dnd
+- RevenueCAT — SubComposeLayout and BoxWithConstraints internals: https://www.revenuecat.com/blog/engineering/subcomposelayout-internals/
+- Phase 4 research (04-RESEARCH.md): hidden BasicTextField patterns, IME backspace, cursor state — all HIGH confidence, retained as prior art
