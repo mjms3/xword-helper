@@ -1,19 +1,64 @@
 package com.example.xwordhelper.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.xwordhelper.data.db.SessionEntity
+import com.example.xwordhelper.data.db.TileListConverter
+import com.example.xwordhelper.data.repository.SessionRepository
+import com.example.xwordhelper.data.settings.DEFAULT_MAX_SESSIONS
+import com.example.xwordhelper.data.settings.SettingsRepositoryContract
 import com.example.xwordhelper.intent.GridIntent
 import com.example.xwordhelper.model.GridUiState
 import com.example.xwordhelper.model.Tile
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class GridViewModel : ViewModel() {
+@Suppress("TooManyFunctions")
+class GridViewModel(
+    private val sessionRepo: SessionRepository,
+    private val settingsRepo: SettingsRepositoryContract,
+) : ViewModel() {
+    constructor() : this(NoOpSessionRepository(), NoOpSettingsRepository())
+
     private val mutableUiState = MutableStateFlow(GridUiState())
     val uiState: StateFlow<GridUiState> = mutableUiState.asStateFlow()
 
+    val sessionsFlow: StateFlow<List<SessionEntity>> =
+        sessionRepo
+            .observeAllSessions()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    var activeSessionId: Long = 0L
+        private set
+
+    private val maxSessionsState = MutableStateFlow(DEFAULT_MAX_SESSIONS)
+
+    init {
+        viewModelScope.launch {
+            settingsRepo.maxSessionsFlow.collect { maxSessionsState.value = it }
+        }
+
+        viewModelScope.launch {
+            val existingSessions = sessionRepo.observeAllSessions().first()
+            if (existingSessions.isNotEmpty()) {
+                activeSessionId = existingSessions.maxBy { it.createdAt }.id
+            }
+        }
+    }
+
     fun handleIntent(intent: GridIntent) {
-        mutableUiState.value = reduce(mutableUiState.value, intent)
+        when (intent) {
+            is GridIntent.SwitchSession -> handleSwitchSession(intent.id)
+            is GridIntent.DeleteSession -> handleDeleteSession(intent.id)
+            else -> mutableUiState.value = reduce(mutableUiState.value, intent)
+        }
     }
 
     private fun reduce(
@@ -28,9 +73,46 @@ class GridViewModel : ViewModel() {
             is GridIntent.MoveCursor -> handleMoveCursor(state, intent.index)
             is GridIntent.Backspace -> handleBackspace(state)
             is GridIntent.ClearKeyboardRequested -> state.copy(keyboardRequested = false)
+            is GridIntent.SwitchSession -> state
+            is GridIntent.DeleteSession -> state
         }
 
     private fun handleSetWordLengths(lengths: List<Int>): GridUiState {
+        val currentState = mutableUiState.value
+        val currentActiveId = activeSessionId
+        val tileConverter = TileListConverter()
+        viewModelScope.launch {
+            // Save current session state (create or update)
+            val currentCreatedAt =
+                if (currentActiveId != 0L) {
+                    sessionRepo.getSession(currentActiveId)?.createdAt ?: System.currentTimeMillis()
+                } else {
+                    System.currentTimeMillis()
+                }
+            if (currentActiveId != 0L) {
+                sessionRepo.saveSession(
+                    SessionEntity(
+                        id = currentActiveId,
+                        wordLengths = currentState.wordLengths.joinToString(","),
+                        tilesJson = tileConverter.fromTileList(currentState.tiles),
+                        createdAt = currentCreatedAt,
+                    ),
+                )
+            }
+            // Create new session entry for the new word lengths
+            val newId =
+                sessionRepo.saveSession(
+                    SessionEntity(
+                        id = 0L,
+                        wordLengths = lengths.joinToString(","),
+                        tilesJson = tileConverter.fromTileList(emptyList()),
+                        createdAt = System.currentTimeMillis(),
+                    ),
+                )
+            activeSessionId = newId
+            evictOldestIfNeeded()
+        }
+        // Synchronous UI reset — happens immediately regardless of coroutine
         val ranges = computeWordRanges(lengths)
         val tiles =
             lengths.flatMapIndexed { wordIndex, length ->
@@ -50,6 +132,44 @@ class GridViewModel : ViewModel() {
             cursorIndex = 0,
             keyboardRequested = true,
         )
+    }
+
+    private fun handleSwitchSession(id: Long) {
+        viewModelScope.launch {
+            val entity = sessionRepo.getSession(id) ?: return@launch
+            val tiles = TileListConverter().toTileList(entity.tilesJson)
+            val lengths =
+                entity.wordLengths
+                    .split(",")
+                    .mapNotNull { it.trim().toIntOrNull() }
+            val ranges = computeWordRanges(lengths)
+            activeSessionId = id
+            mutableUiState.value =
+                GridUiState(
+                    tiles = tiles,
+                    wordRanges = ranges,
+                    wordLengths = lengths,
+                    cursorIndex = 0,
+                    keyboardRequested = false,
+                )
+        }
+    }
+
+    private fun handleDeleteSession(id: Long) {
+        viewModelScope.launch {
+            sessionRepo.deleteSession(id)
+        }
+    }
+
+    private suspend fun evictOldestIfNeeded() {
+        val maxSessions = maxSessionsState.value
+        val currentCount = sessionRepo.observeAllSessions().first().size
+        if (currentCount > maxSessions) {
+            val oldest = sessionRepo.getOldestSession()
+            if (oldest != null && oldest.id != activeSessionId) {
+                sessionRepo.deleteSession(oldest.id)
+            }
+        }
     }
 
     private fun handleTypeLetter(
@@ -133,5 +253,23 @@ class GridViewModel : ViewModel() {
         return lengths.map { length ->
             (offset until offset + length).also { offset += length }
         }
+    }
+
+    private class NoOpSessionRepository : SessionRepository {
+        override fun observeAllSessions(): Flow<List<SessionEntity>> = flowOf(emptyList())
+
+        override suspend fun saveSession(session: SessionEntity): Long = 0L
+
+        override suspend fun deleteSession(id: Long) = Unit
+
+        override suspend fun getSession(id: Long): SessionEntity? = null
+
+        override suspend fun getOldestSession(): SessionEntity? = null
+    }
+
+    private class NoOpSettingsRepository : SettingsRepositoryContract {
+        override val maxSessionsFlow: Flow<Int> = flowOf(DEFAULT_MAX_SESSIONS)
+
+        override suspend fun setMaxSessions(n: Int) = Unit
     }
 }

@@ -22,61 +22,71 @@ class SessionDaoTest {
 
     @Before
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            AppDatabase::class.java,
-        ).allowMainThreadQueries().build()
+        db =
+            Room
+                .inMemoryDatabaseBuilder(
+                    ApplicationProvider.getApplicationContext(),
+                    AppDatabase::class.java,
+                ).allowMainThreadQueries()
+                .build()
         dao = db.sessionDao()
     }
 
     @After
-    fun tearDown() { db.close() }
+    fun tearDown() {
+        db.close()
+    }
 
     @Test
-    fun insertThenObserveAllEmitsEntity() = runTest {
-        val entity = SessionEntity(wordLengths = "7,3", tilesJson = "[]", createdAt = 1000L)
-        val insertedId = dao.insert(entity)
+    fun insertThenObserveAllEmitsEntity() =
+        runTest {
+            val entity = SessionEntity(wordLengths = "7,3", tilesJson = "[]", createdAt = 1000L)
+            val insertedId = dao.insert(entity)
 
-        dao.observeAll().test {
-            val list = awaitItem()
-            assertEquals(1, list.size)
-            assertEquals(insertedId, list[0].id)
-            assertEquals("7,3", list[0].wordLengths)
-            cancel()
+            dao.observeAll().test {
+                val list = awaitItem()
+                assertEquals(1, list.size)
+                assertEquals(insertedId, list[0].id)
+                assertEquals("7,3", list[0].wordLengths)
+                cancel()
+            }
         }
-    }
 
     @Test
-    fun deleteRemovesEntity() = runTest {
-        val entity = SessionEntity(wordLengths = "5", tilesJson = "[]", createdAt = 2000L)
-        val id = dao.insert(entity)
-        dao.delete(entity.copy(id = id))
+    fun deleteRemovesEntity() =
+        runTest {
+            val entity = SessionEntity(wordLengths = "5", tilesJson = "[]", createdAt = 2000L)
+            val id = dao.insert(entity)
+            dao.delete(entity.copy(id = id))
 
-        dao.observeAll().test {
-            assertEquals(0, awaitItem().size)
-            cancel()
+            dao.observeAll().test {
+                assertEquals(0, awaitItem().size)
+                cancel()
+            }
         }
-    }
 
     @Test
-    fun getByIdReturnsCorrectEntity() = runTest {
-        val entity = SessionEntity(wordLengths = "3,4", tilesJson = "[]", createdAt = 3000L)
-        val id = dao.insert(entity)
-        val found = dao.getById(id)
-        assertEquals(id, found?.id)
-    }
+    fun getByIdReturnsCorrectEntity() =
+        runTest {
+            val entity = SessionEntity(wordLengths = "3,4", tilesJson = "[]", createdAt = 3000L)
+            val id = dao.insert(entity)
+            val found = dao.getById(id)
+            assertEquals(id, found?.id)
+        }
 
     @Test
-    fun getOldestReturnsEntityWithMinCreatedAt() = runTest {
-        dao.insert(SessionEntity(wordLengths = "5", tilesJson = "[]", createdAt = 5000L))
-        dao.insert(SessionEntity(wordLengths = "3", tilesJson = "[]", createdAt = 1000L))
-        dao.insert(SessionEntity(wordLengths = "7", tilesJson = "[]", createdAt = 3000L))
-        val oldest = dao.getOldest()
-        assertEquals(1000L, oldest?.createdAt)
-    }
+    fun getOldestReturnsEntityWithMinCreatedAt() =
+        runTest {
+            dao.insert(SessionEntity(wordLengths = "5", tilesJson = "[]", createdAt = 5000L))
+            dao.insert(SessionEntity(wordLengths = "3", tilesJson = "[]", createdAt = 1000L))
+            dao.insert(SessionEntity(wordLengths = "7", tilesJson = "[]", createdAt = 3000L))
+            val oldest = dao.getOldest()
+            assertEquals(1000L, oldest?.createdAt)
+        }
 
     @Test
-    fun getByIdReturnsNullForMissingId() = runTest {
-        assertNull(dao.getById(999L))
-    }
+    fun getByIdReturnsNullForMissingId() =
+        runTest {
+            assertNull(dao.getById(999L))
+        }
 }

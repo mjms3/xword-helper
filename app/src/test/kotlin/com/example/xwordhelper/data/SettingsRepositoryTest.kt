@@ -22,25 +22,28 @@ class SettingsRepositoryTest {
     private val testScope = TestScope(testDispatcher)
 
     private fun createRepository(): SettingsRepository {
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = testScope,
-            produceFile = { tmpFolder.newFile("test_prefs.preferences_pb") },
-        )
+        val dataStore =
+            PreferenceDataStoreFactory.create(
+                scope = testScope,
+                produceFile = { tmpFolder.newFile("test_prefs.preferences_pb") },
+            )
         return SettingsRepository(dataStore)
     }
 
     @Test
-    fun defaultMaxSessionsIsTen() = runTest {
-        val repo = createRepository()
-        val emitted = repo.maxSessionsFlow.first()
-        assertEquals(DEFAULT_MAX_SESSIONS, emitted)
-    }
+    fun defaultMaxSessionsIsTen() =
+        runTest {
+            val repo = createRepository()
+            val emitted = repo.maxSessionsFlow.first()
+            assertEquals(DEFAULT_MAX_SESSIONS, emitted)
+        }
 
     @Test
-    fun setMaxSessionsPersistsValue() = runTest {
-        val repo = createRepository()
-        repo.setMaxSessions(15)
-        val emitted = repo.maxSessionsFlow.first()
-        assertEquals(15, emitted)
-    }
+    fun setMaxSessionsPersistsValue() =
+        runTest {
+            val repo = createRepository()
+            repo.setMaxSessions(15)
+            val emitted = repo.maxSessionsFlow.first()
+            assertEquals(15, emitted)
+        }
 }
