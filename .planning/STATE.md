@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 08-04-PLAN.md
-last_updated: "2026-06-10T07:36:41.836Z"
+stopped_at: Completed 08-05-PLAN.md
+last_updated: "2026-06-10T12:16:11.811Z"
 last_activity: 2026-06-10
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 21
-  completed_plans: 21
+  completed_plans: 22
   percent: 44
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-20)
 ## Current Position
 
 Phase: 08 (session-history) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 Last activity: 2026-06-10
 
@@ -75,6 +75,7 @@ Progress: [████░░░░░░] 44%
 | Phase 08-session-history P02 | 9 | 2 tasks | 6 files |
 | Phase 08-session-history P03 | 10 | 2 tasks | 9 files |
 | Phase 08-session-history P04 | 10 | 2 tasks | 4 files |
+| Phase 08-session-history P05 | 3 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -139,6 +140,8 @@ Recent decisions affecting current work:
 - [Phase 08-session-history]: Icons.Default.History is in material-icons-extended (not core) — both added to build.gradle.kts
 - [Phase 08-session-history]: GridViewModel.maxSessionsFlow and setMaxSessions(n) exposed publicly for GridScreen Compose consumption
 - [Phase 08-session-history]: Scaffold innerPadding forwarded to GridScreenContent via extraTopPadding: Dp = 0.dp parameter (avoids content behind top bar)
+- [Phase 08-session-history]: LaunchedEffect(dismissState.currentValue) used for SwipeToDismissBox deletion (avoids deprecated confirmValueChange)
+- [Phase 08-session-history]: GridScreen Task 2 was no-op: 08-04 already placed real HistoryBottomSheet call site (no Stub in GridScreen)
 
 ### Roadmap Evolution
 
@@ -156,8 +159,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T07:36:41.834Z
-Stopped at: Completed 08-04-PLAN.md
+Last session: 2026-06-10T12:16:11.809Z
+Stopped at: Completed 08-05-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed
