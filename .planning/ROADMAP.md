@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1–8 (shipped 2026-06-10) · [Archive](.planning/milestones/v1.0-ROADMAP.md)
-- 🚧 **v1.1 Smart Input & Word Wrap** — Phases 9–12 (in progress)
+- 🚧 **v1.1 Smart Input & Word Wrap** — Phases 9–11 (in progress; Phase 12 merged into 10)
 
 ## Phases
 
@@ -25,10 +25,9 @@
 
 **Milestone Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
 
-- [ ] **Phase 9: Parser Foundation** — Pure `ParseSmartInput.kt` + full test suite; unblocks all other v1.1 phases
-- [ ] **Phase 10: Pre-fill** — `PrefillTiles` ViewModel intent + reducer; users see letters appear in tiles on submission
+- [x] **Phase 9: Parser Foundation** — Pure `ParseSmartInput.kt` + full test suite; unblocks all other v1.1 phases (1/1 plan — completed 2026-06-11)
+- [ ] **Phase 10: Pre-fill** — `PrefillTiles` ViewModel intent + reducer; users see letters appear in tiles on submission; input placeholder hint (was Phase 12)
 - [ ] **Phase 11: Word Wrap** — Long words wrap onto continuation rows; drag-and-drop works across all rows
-- [ ] **Phase 12: Input Help** — ⓘ icon beside input field opens format guide dialog
 
 ## Phase Details
 
@@ -47,15 +46,16 @@ Plans:
 - [x] 09-01-PLAN.md — TDD: ParseSmartInput.kt + full unit test suite (RED then GREEN)
 
 ### Phase 10: Pre-fill
-**Goal**: Users can type or paste any supported letter/length format into the input field and see tiles pre-populated immediately on submission, with the keyboard not opening.
+**Goal**: Users can type a supported letter/length format into the input field and see tiles pre-populated immediately on submission, with the keyboard not opening. Supported formats: pure letters (`decanters`), letters+numeric suffix (`decanters4,3`), numeric-only passthrough (`7,3`).
 **Depends on**: Phase 9
-**Requirements**: INPUT-01, INPUT-02, INPUT-03, INPUT-04, INPUT-05, INPUT-06, INPUT-07, INPUT-08, INPUT-09, INPUT-10
+**Requirements**: INPUT-01, INPUT-04, INPUT-07, INPUT-08, INPUT-09, INPUT-10, HELP-01, HELP-02, HELP-03
 **Success Criteria** (what must be TRUE):
   1. Typing a plain letter string (e.g. "decanters") and submitting creates a single-word grid with all tiles filled
-  2. Typing comma- or space-separated groups creates a multi-word grid with each word's tiles filled independently
-  3. Mixed letter+number formats (numeric suffix or prefix) produce the declared word lengths with letters distributed correctly
-  4. Surplus letters are silently discarded; deficit leaves trailing tiles empty; pre-filled tiles are unfixed (draggable)
-  5. Existing numeric-only input (e.g. "7,3") continues to create an empty grid without regression; `PrefillTiles` intent is included in `isTileModifyingIntent()` so pre-filled tiles auto-save
+  2. Typing letters with a numeric suffix (e.g. "decanters4,3") creates the declared word lengths with letters distributed left-to-right; surplus letters discarded, deficit leaves trailing tiles empty
+  3. Existing numeric-only input (e.g. "7,3") continues to create an empty grid without regression; `PrefillTiles` intent is included in `isTileModifyingIntent()` so pre-filled tiles auto-save
+  4. Pre-filled tiles are unfixed (draggable, not fixed-green)
+  5. Submitting any letter-containing input does not open the software keyboard
+  6. Input field shows a placeholder or inline hint (e.g. "decanters4,3") so users can discover the letter-entry format without a separate help screen
 **Plans**: TBD
 **UI hint**: yes
 
@@ -72,16 +72,7 @@ Plans:
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 12: Input Help
-**Goal**: Users can discover all supported input formats via an ⓘ icon that opens a concise format guide dialog.
-**Depends on**: Phase 9
-**Requirements**: HELP-01, HELP-02, HELP-03
-**Success Criteria** (what must be TRUE):
-  1. An ⓘ icon is visible beside the word-length input field at all times
-  2. Tapping the icon opens a dialog listing all supported formats with concrete examples
-  3. The input field placeholder text is brief and does not attempt to list formats inline
-**Plans**: TBD
-**UI hint**: yes
+~~**Phase 12: Input Help**~~ — *Merged into Phase 10 as SC-6 (placeholder/hint text). Standalone phase dropped: grammar simplified to 3 forms; a dedicated help dialog is no longer warranted.*
 
 ## Progress
 
@@ -95,7 +86,6 @@ Plans:
 | 6. Fix / Unfix | v1.0 | 1/1 | Complete | 2026-06-08 |
 | 7. Polish | v1.0 | 3/3 | Complete | 2026-06-09 |
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
-| 9. Parser Foundation | v1.1 | 0/1 | Not started | - |
+| 9. Parser Foundation | v1.1 | 1/1 | Complete | 2026-06-11 |
 | 10. Pre-fill | v1.1 | 0/? | Not started | - |
 | 11. Word Wrap | v1.1 | 0/? | Not started | - |
-| 12. Input Help | v1.1 | 0/? | Not started | - |
