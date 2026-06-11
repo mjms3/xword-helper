@@ -91,10 +91,12 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
     var historySheetVisible by remember { mutableStateOf(false) }
     var settingsDialogVisible by remember { mutableStateOf(false) }
 
-    LaunchedEffect(uiState.keyboardRequested) {
-        if (uiState.keyboardRequested) {
+    LaunchedEffect(uiState.focusTileRequested, uiState.keyboardRequested) {
+        if (uiState.focusTileRequested || uiState.keyboardRequested) {
             focusRequester.requestFocus()
-            keyboardController?.show()
+            if (uiState.keyboardRequested) {
+                keyboardController?.show()
+            }
             viewModel.handleIntent(GridIntent.ClearKeyboardRequested)
         }
     }

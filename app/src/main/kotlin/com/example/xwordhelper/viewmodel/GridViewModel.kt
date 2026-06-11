@@ -125,7 +125,7 @@ class GridViewModel(
             is GridIntent.ToggleFixed -> handleToggleFixed(state, intent.index)
             is GridIntent.MoveCursor -> handleMoveCursor(state, intent.index)
             is GridIntent.Backspace -> handleBackspace(state)
-            is GridIntent.ClearKeyboardRequested -> state.copy(keyboardRequested = false)
+            is GridIntent.ClearKeyboardRequested -> state.copy(keyboardRequested = false, focusTileRequested = false)
             is GridIntent.SwitchSession -> state
             is GridIntent.DeleteSession -> state
         }
@@ -180,6 +180,7 @@ class GridViewModel(
             wordLengths = lengths,
             cursorIndex = if (tiles.isEmpty()) 0 else minOf(initialLetters.size, tiles.size - 1),
             keyboardRequested = initialLetters.isEmpty(),
+            focusTileRequested = true,
         )
     }
 

@@ -308,4 +308,27 @@ class GridViewModelTest {
             viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABC".toList()))
             assertEquals(2, viewModel.uiState.value.cursorIndex)
         }
+
+    @Test
+    fun prefillSetsFocusTileRequested() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABC".toList()))
+            assertTrue(viewModel.uiState.value.focusTileRequested)
+        }
+
+    @Test
+    fun numericOnlySetsFocusTileRequested() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(7, 3)))
+            assertTrue(viewModel.uiState.value.focusTileRequested)
+        }
+
+    @Test
+    fun clearKeyboardRequestedClearsFocusTileRequested() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABC".toList()))
+            assertTrue(viewModel.uiState.value.focusTileRequested)
+            viewModel.handleIntent(GridIntent.ClearKeyboardRequested)
+            assertFalse(viewModel.uiState.value.focusTileRequested)
+        }
 }
