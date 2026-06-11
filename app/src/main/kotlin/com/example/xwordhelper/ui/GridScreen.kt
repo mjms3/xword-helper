@@ -79,6 +79,7 @@ internal fun resolveSwap(
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
+@Suppress("LongMethod")
 @Composable
 fun GridScreen(viewModel: GridViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -209,7 +210,12 @@ internal fun GridScreenContent(
     ) {
         tileInput()
         Column {
-            WordLengthInput(onSubmit = { text -> onWordLengthsSubmitted(text); false })
+            WordLengthInput(
+                onSubmit = { text ->
+                    onWordLengthsSubmitted(text)
+                    false
+                },
+            )
             Spacer(modifier = Modifier.height(INPUT_BELOW_SPACING))
             TileGrid(
                 uiState = uiState,
