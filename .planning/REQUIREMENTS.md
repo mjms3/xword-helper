@@ -8,11 +8,11 @@
 ### Smart Input Parsing
 
 - [ ] **INPUT-01**: User can type a letter string (e.g. "decanters") to create a single-word grid with tiles pre-filled
-- [ ] **INPUT-02**: User can type comma-separated letter groups (e.g. "dec,anter") to create a multi-word grid with tiles pre-filled
-- [ ] **INPUT-03**: User can type space-separated letter groups (e.g. "dec anter") to create a multi-word grid with tiles pre-filled
+- ~~**INPUT-02**~~ *(out of scope — grammar simplified; comma-separated letter groups removed per Phase 9 discussion)*
+- ~~**INPUT-03**~~ *(out of scope — spaces are stripped before parsing; "dec anter" becomes "decanter", one word)*
 - [ ] **INPUT-04**: User can type letters with a numeric suffix (e.g. "decanters4,3") to set explicit word lengths with tiles pre-filled
-- [ ] **INPUT-05**: User can type letters with a numeric prefix (e.g. "4,3decanters") to set explicit word lengths with tiles pre-filled
-- [ ] **INPUT-06**: Parser accepts '_' as an empty-slot placeholder within letter groups (e.g. "C_TS" → 4-tile word, slot 2 empty)
+- ~~**INPUT-05**~~ *(out of scope — numeric prefix format removed per Phase 9 discussion)*
+- ~~**INPUT-06**~~ *(out of scope — underscore blank placeholder removed per Phase 9 discussion)*
 - [ ] **INPUT-07**: Surplus letters beyond grid capacity are discarded silently; deficit leaves trailing tiles empty
 - [ ] **INPUT-08**: Existing numeric-only input (e.g. "4,3") continues to work unchanged
 - [ ] **INPUT-09**: Pre-filled tiles start unfixed (draggable, not fixed-green)
@@ -65,11 +65,11 @@ Tracked for later milestones; not in v1.1 roadmap.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INPUT-01 | Phase 10 | Pending |
-| INPUT-02 | Phase 10 | Pending |
-| INPUT-03 | Phase 10 | Pending |
+| INPUT-02 | Phase 10 | Out of scope |
+| INPUT-03 | Phase 10 | Out of scope |
 | INPUT-04 | Phase 10 | Pending |
-| INPUT-05 | Phase 10 | Pending |
-| INPUT-06 | Phase 10 | Pending |
+| INPUT-05 | Phase 10 | Out of scope |
+| INPUT-06 | Phase 10 | Out of scope |
 | INPUT-07 | Phase 10 | Pending |
 | INPUT-08 | Phase 10 | Pending |
 | INPUT-09 | Phase 10 | Pending |
@@ -84,8 +84,8 @@ Tracked for later milestones; not in v1.1 roadmap.
 | HELP-03 | Phase 12 | Pending |
 
 **Coverage:**
-- v1.1 requirements: 18 total
-- Mapped to phases: 18 ✓
+- v1.1 requirements: 14 total
+- Mapped to phases: 14 ✓
 - Unmapped: 0
 
 ---
