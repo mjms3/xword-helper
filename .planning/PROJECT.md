@@ -10,7 +10,7 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 ## Current State
 
-**Version:** v1.0 — shipped 2026-06-10; v1.1 Phases 9–10 complete 2026-06-11
+**Version:** v1.0 — shipped 2026-06-10; v1.1 Phases 9–11 complete 2026-06-11
 **Platform:** Android (minSdk 24, targetSdk 35)
 **Architecture:** Kotlin 2.3.0 + Jetpack Compose (Material 3) + MVI ViewModel + Room + DataStore
 **Production Kotlin LOC:** ~1,620 (test: ~1,870)
@@ -56,6 +56,14 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - ✓ INPUT-10: Letter-based submission does not open the software keyboard; focus moves to first empty tile — Phase 10
 - ✓ HELP-01/02/03: Input field placeholder shows "New session (e.g. decanters4,3)" — no separate dialog needed — Phase 10
 
+### Validated (v1.1 Phase 11)
+
+- ✓ WRAP-01: Long words wrap onto continuation rows with no horizontal scroll and no tile overlap — Phase 11
+- ✓ WRAP-02: Same `tileSizeDp` formula and gap apply on every row of the same word — Phase 11
+- ✓ WRAP-03: Continuation rows use 4dp gap; distinct words use 24dp gap — Phase 11
+- ✓ WRAP-04: Dragging a tile across wrapped rows swaps correctly (flat index scheme unchanged) — Phase 11
+- ✓ WRAP-05: Orientation change recomputes wrap layout without resetting tile letters or fixed state — Phase 11
+
 ### Active (v1.1 candidates)
 
 - [ ] INTERACT-V2-01: Undo the last tile drag (single-level undo)
@@ -88,6 +96,8 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 **Grammar simplification (Phase 9 decision):** Comma/space-separated letter groups, numeric-prefix+letters, and underscore blank placeholder were removed to keep the grammar unambiguous. Phase 9 complete — parser fully tested and merged.
 
 **Phase 10 complete (2026-06-11):** Smart input is fully wired. `SetWordLengths` carries `initialLetters`; `handleSetWordLengths` distributes letters left-to-right with surplus/deficit handling; `parseSmartInput` replaces `parseWordLengths` in `GridScreen`; `WordLengthInput` shows the format hint placeholder and clears on accepted submit; `focusTileRequested` flag ensures post-submit focus moves to the first empty tile regardless of keyboard state. All 9 INPUT/HELP requirements validated.
+
+**Phase 11 complete (2026-06-11):** Word wrap is fully implemented. `WordWrap.kt` provides two pure functions (`computeTilesPerRow`, `computeRowChunks`) extracted via TDD (RED then GREEN). `TileGrid` now chunkes each word range and emits one `Row` per chunk with `CONTINUATION_ROW_SPACING = 4.dp` between rows and the existing `WORD_ROW_SPACING = 24.dp` between distinct words. Flat indices and compose-dnd setup are unchanged, so drag-across-rows works without modification. Device checkpoint confirmed all 5 WRAP requirements including the MEDIUM-confidence drag-across-rows smoke test.
 
 ## Context
 
@@ -126,4 +136,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-11 — Phase 10 Pre-fill complete*
+*Last updated: 2026-06-11 — Phase 11 Word Wrap complete*
