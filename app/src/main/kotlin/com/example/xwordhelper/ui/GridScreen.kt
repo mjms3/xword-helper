@@ -209,7 +209,7 @@ internal fun GridScreenContent(
     ) {
         tileInput()
         Column {
-            WordLengthInput(onSubmit = onWordLengthsSubmitted)
+            WordLengthInput(onSubmit = { text -> onWordLengthsSubmitted(text); false })
             Spacer(modifier = Modifier.height(INPUT_BELOW_SPACING))
             TileGrid(
                 uiState = uiState,
