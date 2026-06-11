@@ -10,11 +10,11 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 ## Current State
 
-**Version:** v1.0 — shipped 2026-06-10
+**Version:** v1.0 — shipped 2026-06-10; v1.1 Phase 9 complete 2026-06-11
 **Platform:** Android (minSdk 24, targetSdk 35)
 **Architecture:** Kotlin 2.3.0 + Jetpack Compose (Material 3) + MVI ViewModel + Room + DataStore
-**Production Kotlin LOC:** ~1,520 (test: ~1,554)
-**Test count:** 84 unit tests (JVM via Robolectric); 0 instrumented tests
+**Production Kotlin LOC:** ~1,560 (test: ~1,750)
+**Test count:** 111 unit tests (JVM via Robolectric); 0 instrumented tests
 
 ## Requirements
 
@@ -70,10 +70,12 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 **Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
 
 **Target features:**
-- Smart grid input: accept letters, comma/space-separated words, and mixed letter+number formats
-- Tile pre-fill: letters in the input are placed into tiles automatically
+- Smart grid input: 3-form grammar — pure numeric passthrough (`7,3`), pure letters (`decanters`), letters+suffix (`decanters4,3`); spaces stripped; anything else returns null (strict)
+- Tile pre-fill: letters distributed left-to-right across word slots automatically
 - Word wrap: long words wrap onto a continuation row within the same logical word
 - Input tooltip: ⓘ icon beside the input field explaining supported formats
+
+**Grammar simplification (Phase 9 decision):** Comma/space-separated letter groups, numeric-prefix+letters, and underscore blank placeholder were removed to keep the grammar unambiguous. Phase 9 complete — parser fully tested and merged.
 
 ## Context
 
