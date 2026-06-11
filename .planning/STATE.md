@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
 status: executing
-stopped_at: Completed 11-word-wrap-01-PLAN.md
-last_updated: "2026-06-11T11:39:10.025Z"
+stopped_at: "11-02 checkpoint:human-verify — Tasks 1+2 committed; awaiting device verification"
+last_updated: "2026-06-11T11:42:00Z"
 last_activity: 2026-06-11
 progress:
   total_phases: 3
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 ## Current Position
 
 Phase: 11 (word-wrap) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 11
-Last activity: 2026-06-11 -- Phase 11 execution started
+Plan: 2 of 2
+Status: Checkpoint — awaiting device verification for Task 3 (11-02)
+Last activity: 2026-06-11 -- Tasks 1+2 of 11-02 committed; checkpoint:human-verify reached
 
 Progress: [███████░░░] 75% (v1.0 complete; v1.1 2/3 phases done)
 
@@ -167,6 +167,7 @@ Recent decisions affecting current work:
 - [Phase 10-pre-fill P03]: onWordLengthsSubmitted: (String)->Boolean passed directly to WordLengthInput.onSubmit — bridge lambda removed; types align end-to-end
 - [Phase 10-pre-fill P03]: focusTileRequested one-shot flag added to GridUiState; set by handleSetWordLengths when initialLetters non-empty; consumed + reset by GridScreen LaunchedEffect to redirect focus to first tile after letter submission
 - [Phase 11-word-wrap]: computeTilesPerRow uses .value float truncation then coerceAtLeast(1); computeRowChunks delegates to stdlib chunked() — both match D-03/D-04 formulas exactly
+- [Phase 11-02]: CONTINUATION_ROW_SPACING named distinct from TILE_HORIZONTAL_GAP (same 4.dp value) — naming-over-comments; tilesPerRow inside BoxWithConstraints reacts to orientation changes automatically
 
 ### Roadmap Evolution
 
