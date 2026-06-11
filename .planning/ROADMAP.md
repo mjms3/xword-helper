@@ -78,7 +78,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 11-01-PLAN.md — TDD: pure WordWrap.kt (computeTilesPerRow + computeRowChunks) + unit suite (Wave 1)
+- [x] 11-01-PLAN.md — TDD: pure WordWrap.kt (computeTilesPerRow + computeRowChunks) + unit suite (Wave 1)
 - [ ] 11-02-PLAN.md — Wire chunking into TileGrid, Robolectric all-tiles-render test, device drag/orientation verify (Wave 2)
 
 ~~**Phase 12: Input Help**~~ — *Merged into Phase 10 as SC-6 (placeholder/hint text). Standalone phase dropped: grammar simplified to 3 forms; a dedicated help dialog is no longer warranted.*
@@ -97,4 +97,4 @@ Plans:
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
 | 9. Parser Foundation | v1.1 | 1/1 | Complete | 2026-06-11 |
 | 10. Pre-fill | v1.1 | 3/3 | Complete    | 2026-06-11 |
-| 11. Word Wrap | v1.1 | 0/2 | Not started | - |
+| 11. Word Wrap | v1.1 | 1/2 | In Progress|  |

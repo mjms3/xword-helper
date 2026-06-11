@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
 status: completed
-stopped_at: Phase 11 context gathered
-last_updated: "2026-06-11T08:37:55.289Z"
+stopped_at: Completed 11-word-wrap-01-PLAN.md
+last_updated: "2026-06-11T11:39:10.025Z"
 last_activity: 2026-06-11
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 6
+  completed_plans: 5
   percent: 75
 ---
 
@@ -81,6 +81,7 @@ Progress: [███████░░░] 75% (v1.0 complete; v1.1 2/3 phases d
 | Phase 10-pre-fill P01 | 220 | 3 tasks | 3 files |
 | Phase 10-pre-fill P02 | 5 | 2 tasks | 3 files |
 | Phase 10-pre-fill P03 | 45 | 2 tasks | 4 files |
+| Phase 11-word-wrap P01 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -165,6 +166,7 @@ Recent decisions affecting current work:
 - [Phase 10-pre-fill]: GridScreen.kt uses temporary bridge lambda returning false until plan 10-03 wires real Boolean onSubmit
 - [Phase 10-pre-fill P03]: onWordLengthsSubmitted: (String)->Boolean passed directly to WordLengthInput.onSubmit — bridge lambda removed; types align end-to-end
 - [Phase 10-pre-fill P03]: focusTileRequested one-shot flag added to GridUiState; set by handleSetWordLengths when initialLetters non-empty; consumed + reset by GridScreen LaunchedEffect to redirect focus to first tile after letter submission
+- [Phase 11-word-wrap]: computeTilesPerRow uses .value float truncation then coerceAtLeast(1); computeRowChunks delegates to stdlib chunked() — both match D-03/D-04 formulas exactly
 
 ### Roadmap Evolution
 
@@ -185,9 +187,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T08:37:55.287Z
-Stopped at: Phase 11 context gathered
-Resume file: .planning/phases/11-word-wrap/11-CONTEXT.md
+Last session: 2026-06-11T11:39:10.023Z
+Stopped at: Completed 11-word-wrap-01-PLAN.md
+Resume file: None
 
 ### Quick Tasks Completed
 
