@@ -92,5 +92,5 @@ Plans:
 | 7. Polish | v1.0 | 3/3 | Complete | 2026-06-09 |
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
 | 9. Parser Foundation | v1.1 | 1/1 | Complete | 2026-06-11 |
-| 10. Pre-fill | v1.1 | 3/3 | Complete | 2026-06-11 |
+| 10. Pre-fill | v1.1 | 3/3 | Complete    | 2026-06-11 |
 | 11. Word Wrap | v1.1 | 0/? | Not started | - |
