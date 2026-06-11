@@ -22,9 +22,9 @@
 
 - [x] **WRAP-01**: A word with more tiles than fit in one screen row wraps onto continuation row(s) within the same logical word
 - [x] **WRAP-02**: Tile sizing and gap formula is consistent across main and continuation rows of the same word
-- [ ] **WRAP-03**: Visual gap between same-word continuation rows is tighter than the gap between distinct words
-- [ ] **WRAP-04**: Drag-and-drop across wrapped rows functions correctly (tile index scheme unchanged; compose-dnd indices remain flat)
-- [ ] **WRAP-05**: Wrap recomputes on device orientation change without resetting session state
+- [x] **WRAP-03**: Visual gap between same-word continuation rows is tighter than the gap between distinct words
+- [x] **WRAP-04**: Drag-and-drop across wrapped rows functions correctly (tile index scheme unchanged; compose-dnd indices remain flat)
+- [x] **WRAP-05**: Wrap recomputes on device orientation change without resetting session state
 
 ### Input Help
 
@@ -76,9 +76,9 @@ Tracked for later milestones; not in v1.1 roadmap.
 | INPUT-10 | Phase 10 | Complete |
 | WRAP-01 | Phase 11 | Complete |
 | WRAP-02 | Phase 11 | Complete |
-| WRAP-03 | Phase 11 | Pending |
-| WRAP-04 | Phase 11 | Pending |
-| WRAP-05 | Phase 11 | Pending |
+| WRAP-03 | Phase 11 | Complete |
+| WRAP-04 | Phase 11 | Complete |
+| WRAP-05 | Phase 11 | Complete |
 | HELP-01 | Phase 10 | Complete |
 | HELP-02 | Phase 10 | Complete |
 | HELP-03 | Phase 10 | Complete |

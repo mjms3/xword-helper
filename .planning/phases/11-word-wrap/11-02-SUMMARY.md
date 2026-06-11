@@ -3,7 +3,7 @@ phase: 11-word-wrap
 plan: 02
 subsystem: ui
 tags: [kotlin, compose, robolectric, word-wrap, tile-grid, tdd]
-status: checkpoint-pending
+status: complete
 
 # Dependency graph
 requires: [11-01-WordWrap-pure-functions]
@@ -33,16 +33,16 @@ key-decisions:
   - "Flat index scheme unchanged — compose-dnd drag across wrapped rows works for free (WRAP-04)"
 
 metrics:
-  duration_minutes: ~2 (Tasks 1-2 only; Task 3 pending device checkpoint)
+  duration_minutes: ~15 (Tasks 1-2 automated; Task 3 device checkpoint)
   completed_date: "2026-06-11"
-  tasks_completed: 2
+  tasks_completed: 3
   tasks_total: 3
   files_modified: 2
 ---
 
 # Phase 11 Plan 02: Wire Word Wrap into TileGrid Summary
 
-**One-liner:** TileGrid now chunks word ranges via computeRowChunks, rendering continuation rows with a 4dp gap and sharing tileSizeDp across all rows; Robolectric confirms all 15- and 26-tile sessions render with flat tags intact.
+**One-liner:** TileGrid now chunks word ranges via computeRowChunks, rendering continuation rows with a 4dp gap and sharing tileSizeDp across all rows; Robolectric confirms all 15- and 26-tile sessions render with flat tags intact; device checkpoint approved for all five WRAP criteria.
 
 ## Tasks Completed
 
@@ -50,12 +50,17 @@ metrics:
 |------|------|--------|-------|
 | 1 | Chunk word ranges into continuation rows inside TileGrid | 0190f48 | GridScreen.kt |
 | 2 | Robolectric test — long word renders all tiles across wrapped rows with flat tags | 1420e48 | TileGridWrapTest.kt |
+| 3 | Device verify — drag across wrapped rows + orientation | (checkpoint approved) | — |
 
-## Task 3 — Pending Device Checkpoint
+## Device Checkpoint — APPROVED (2026-06-11)
 
-Task 3 is `type="checkpoint:human-verify"`. Tasks 1 and 2 are committed. The plan paused here awaiting device verification.
+All five verification steps confirmed on device:
 
-See checkpoint message for verification steps.
+- **WRAP-01:** 15-letter word wraps onto 2+ rows, no horizontal scroll, no tile overlap
+- **WRAP-02:** Uniform tile sizing across all rows (shared tileSizeDp formula)
+- **WRAP-03:** 4dp continuation gap vs 24dp inter-word gap confirmed visually with a `15,4` session
+- **WRAP-04:** Drag across wrapped rows swaps tiles correctly, ghost follows finger, no crash (MEDIUM-confidence blocker resolved)
+- **WRAP-05:** Orientation change recomputes wrap layout without losing tile letters or fixed (green) state
 
 ## What Was Built
 

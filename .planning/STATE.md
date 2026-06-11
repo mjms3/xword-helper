@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
-status: executing
-stopped_at: "11-02 checkpoint:human-verify — Tasks 1+2 committed; awaiting device verification"
-last_updated: "2026-06-11T11:42:00Z"
+status: verifying
+stopped_at: Completed 11-word-wrap-02-PLAN.md — Phase 11 complete
+last_updated: "2026-06-11T11:55:52.217Z"
 last_activity: 2026-06-11
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 75
 ---
 
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 Phase: 11 (word-wrap) — EXECUTING
 Plan: 2 of 2
-Status: Checkpoint — awaiting device verification for Task 3 (11-02)
-Last activity: 2026-06-11 -- Tasks 1+2 of 11-02 committed; checkpoint:human-verify reached
+Status: Phase complete — ready for verification
+Last activity: 2026-06-11
 
 Progress: [███████░░░] 75% (v1.0 complete; v1.1 2/3 phases done)
 
@@ -82,6 +82,7 @@ Progress: [███████░░░] 75% (v1.0 complete; v1.1 2/3 phases d
 | Phase 10-pre-fill P02 | 5 | 2 tasks | 3 files |
 | Phase 10-pre-fill P03 | 45 | 2 tasks | 4 files |
 | Phase 11-word-wrap P01 | 2 | 2 tasks | 2 files |
+| Phase 11-word-wrap P02 | 15 | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -168,6 +169,7 @@ Recent decisions affecting current work:
 - [Phase 10-pre-fill P03]: focusTileRequested one-shot flag added to GridUiState; set by handleSetWordLengths when initialLetters non-empty; consumed + reset by GridScreen LaunchedEffect to redirect focus to first tile after letter submission
 - [Phase 11-word-wrap]: computeTilesPerRow uses .value float truncation then coerceAtLeast(1); computeRowChunks delegates to stdlib chunked() — both match D-03/D-04 formulas exactly
 - [Phase 11-02]: CONTINUATION_ROW_SPACING named distinct from TILE_HORIZONTAL_GAP (same 4.dp value) — naming-over-comments; tilesPerRow inside BoxWithConstraints reacts to orientation changes automatically
+- [Phase 11-word-wrap]: WRAP-04 MEDIUM-confidence blocker resolved: compose-dnd drag across wrapped rows confirmed working on device; flat index scheme was sufficient for cross-row drag without any additional wiring
 
 ### Roadmap Evolution
 
@@ -188,8 +190,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T11:39:10.023Z
-Stopped at: Completed 11-word-wrap-01-PLAN.md
+Last session: 2026-06-11T11:55:52.215Z
+Stopped at: Completed 11-word-wrap-02-PLAN.md — Phase 11 complete
 Resume file: None
 
 ### Quick Tasks Completed
