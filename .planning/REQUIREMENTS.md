@@ -7,16 +7,16 @@
 
 ### Smart Input Parsing
 
-- [ ] **INPUT-01**: User can type a letter string (e.g. "decanters") to create a single-word grid with tiles pre-filled
+- [x] **INPUT-01**: User can type a letter string (e.g. "decanters") to create a single-word grid with tiles pre-filled
 - ~~**INPUT-02**~~ *(out of scope — grammar simplified; comma-separated letter groups removed per Phase 9 discussion)*
 - ~~**INPUT-03**~~ *(out of scope — spaces are stripped before parsing; "dec anter" becomes "decanter", one word)*
-- [ ] **INPUT-04**: User can type letters with a numeric suffix (e.g. "decanters4,3") to set explicit word lengths with tiles pre-filled
+- [x] **INPUT-04**: User can type letters with a numeric suffix (e.g. "decanters4,3") to set explicit word lengths with tiles pre-filled
 - ~~**INPUT-05**~~ *(out of scope — numeric prefix format removed per Phase 9 discussion)*
 - ~~**INPUT-06**~~ *(out of scope — underscore blank placeholder removed per Phase 9 discussion)*
-- [ ] **INPUT-07**: Surplus letters beyond grid capacity are discarded silently; deficit leaves trailing tiles empty
-- [ ] **INPUT-08**: Existing numeric-only input (e.g. "4,3") continues to work unchanged
-- [ ] **INPUT-09**: Pre-filled tiles start unfixed (draggable, not fixed-green)
-- [ ] **INPUT-10**: Parsing from the input field does not activate the software keyboard
+- [x] **INPUT-07**: Surplus letters beyond grid capacity are discarded silently; deficit leaves trailing tiles empty
+- [x] **INPUT-08**: Existing numeric-only input (e.g. "4,3") continues to work unchanged
+- [x] **INPUT-09**: Pre-filled tiles start unfixed (draggable, not fixed-green)
+- [x] **INPUT-10**: Parsing from the input field does not activate the software keyboard
 
 ### Word Wrap
 
@@ -64,16 +64,16 @@ Tracked for later milestones; not in v1.1 roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INPUT-01 | Phase 10 | Pending |
+| INPUT-01 | Phase 10 | Complete |
 | INPUT-02 | Phase 10 | Out of scope |
 | INPUT-03 | Phase 10 | Out of scope |
-| INPUT-04 | Phase 10 | Pending |
+| INPUT-04 | Phase 10 | Complete |
 | INPUT-05 | Phase 10 | Out of scope |
 | INPUT-06 | Phase 10 | Out of scope |
-| INPUT-07 | Phase 10 | Pending |
-| INPUT-08 | Phase 10 | Pending |
-| INPUT-09 | Phase 10 | Pending |
-| INPUT-10 | Phase 10 | Pending |
+| INPUT-07 | Phase 10 | Complete |
+| INPUT-08 | Phase 10 | Complete |
+| INPUT-09 | Phase 10 | Complete |
+| INPUT-10 | Phase 10 | Complete |
 | WRAP-01 | Phase 11 | Pending |
 | WRAP-02 | Phase 11 | Pending |
 | WRAP-03 | Phase 11 | Pending |
