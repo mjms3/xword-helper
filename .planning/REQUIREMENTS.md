@@ -28,9 +28,9 @@
 
 ### Input Help
 
-- [ ] **HELP-01**: An ⓘ icon or placeholder hint is visible on/near the word-length input field
-- [ ] **HELP-02**: The hint surface (placeholder text, tooltip, or icon label) shows at least one concrete example of a letter-entry format (e.g. "decanters4,3")
-- [ ] **HELP-03**: ~~Input field placeholder text is concise (formats documented in dialog, not inline)~~ *(scope reduced — no separate dialog; hint is inline placeholder or small tooltip)*
+- [x] **HELP-01**: An ⓘ icon or placeholder hint is visible on/near the word-length input field
+- [x] **HELP-02**: The hint surface (placeholder text, tooltip, or icon label) shows at least one concrete example of a letter-entry format (e.g. "decanters4,3")
+- [x] **HELP-03**: ~~Input field placeholder text is concise (formats documented in dialog, not inline)~~ *(scope reduced — no separate dialog; hint is inline placeholder or small tooltip)*
 
 ## Future Requirements
 
@@ -79,9 +79,9 @@ Tracked for later milestones; not in v1.1 roadmap.
 | WRAP-03 | Phase 11 | Pending |
 | WRAP-04 | Phase 11 | Pending |
 | WRAP-05 | Phase 11 | Pending |
-| HELP-01 | Phase 10 | Pending |
-| HELP-02 | Phase 10 | Pending |
-| HELP-03 | Phase 10 | Pending |
+| HELP-01 | Phase 10 | Complete |
+| HELP-02 | Phase 10 | Complete |
+| HELP-03 | Phase 10 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 14 total

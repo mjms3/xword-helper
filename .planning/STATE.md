@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
 status: executing
-stopped_at: Completed 10-pre-fill 10-01-PLAN.md
-last_updated: "2026-06-11T07:31:44.796Z"
-last_activity: 2026-06-11 -- Phase 10 execution started
+stopped_at: Completed 10-pre-fill 10-02-PLAN.md
+last_updated: "2026-06-11T07:33:17.635Z"
+last_activity: 2026-06-11 -- Phase 10 Wave 1 complete
 progress:
   total_phases: 3
   completed_phases: 1
@@ -79,6 +79,7 @@ Progress: [████░░░░░░] 44% (v1.0 complete; v1.1 0/4 phases)
 | Phase 08-session-history P06 | 2 | 2 tasks | 3 files |
 | Phase 08-session-history P07 | 30 | 2 tasks | 3 files |
 | Phase 10-pre-fill P01 | 220 | 3 tasks | 3 files |
+| Phase 10-pre-fill P02 | 5 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -159,6 +160,8 @@ Recent decisions affecting current work:
 - [Phase 10-pre-fill]: D-10: initialLetters added to SetWordLengths (not a separate PrefillTiles intent) — one user action maps to one intent
 - [Phase 10-pre-fill]: D-11/D-12: keyboardRequested = initialLetters.isEmpty(); cursorIndex = minOf(initialLetters.size, tiles.size-1)
 - [Phase 10-pre-fill]: D-16: handleSetWordLengths auto-saves new session with pre-filled tiles (not emptyList); tiles computed before coroutine launch for safe capture
+- [Phase 10-pre-fill]: onSubmit signature changed from (String)->Unit to (String)->Boolean; true=clear field; false=keep typed text
+- [Phase 10-pre-fill]: GridScreen.kt uses temporary bridge lambda returning false until plan 10-03 wires real Boolean onSubmit
 
 ### Roadmap Evolution
 
@@ -179,8 +182,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T07:31:44.794Z
-Stopped at: Completed 10-pre-fill 10-01-PLAN.md
+Last session: 2026-06-11T07:33:17.633Z
+Stopped at: Completed 10-pre-fill 10-02-PLAN.md
 Resume file: None
 
 ### Quick Tasks Completed

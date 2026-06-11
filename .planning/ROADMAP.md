@@ -61,7 +61,7 @@ Plans:
 
 Plans:
 - [x] 10-01-PLAN.md — TDD: extend SetWordLengths with initialLetters + reducer letter distribution (Wave 1)
-- [ ] 10-02-PLAN.md — WordLengthInput placeholder hint + clear-on-success (Wave 1)
+- [x] 10-02-PLAN.md — WordLengthInput placeholder hint + clear-on-success (Wave 1)
 - [ ] 10-03-PLAN.md — Wire parseSmartInput into GridScreen submission flow + device verify (Wave 2)
 
 ### Phase 11: Word Wrap

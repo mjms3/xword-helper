@@ -15,20 +15,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 
-private const val INPUT_LABEL = "Word lengths (e.g. 7,3)"
-private const val INPUT_PLACEHOLDER = "New session (e.g. 7,3)"
+private const val INPUT_PLACEHOLDER = "New session (e.g. decanters4,3)"
 private const val INPUT_TEST_TAG = "word_length_input"
 
 @Composable
 fun WordLengthInput(
-    onSubmit: (String) -> Unit,
+    onSubmit: (String) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
     var textValue by rememberSaveable { mutableStateOf("") }
     OutlinedTextField(
         value = textValue,
         onValueChange = { textValue = it },
-        label = { Text(INPUT_LABEL) },
         placeholder = { Text(INPUT_PLACEHOLDER) },
         keyboardOptions =
             KeyboardOptions(
@@ -37,7 +35,11 @@ fun WordLengthInput(
             ),
         keyboardActions =
             KeyboardActions(
-                onDone = { onSubmit(textValue) },
+                onDone = {
+                    if (onSubmit(textValue)) {
+                        textValue = ""
+                    }
+                },
             ),
         singleLine = true,
         modifier =
