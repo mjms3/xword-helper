@@ -26,7 +26,7 @@
 **Milestone Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
 
 - [x] **Phase 9: Parser Foundation** — Pure `ParseSmartInput.kt` + full test suite; unblocks all other v1.1 phases (1/1 plan — completed 2026-06-11)
-- [ ] **Phase 10: Pre-fill** — `SetWordLengths` intent extended with `initialLetters` + reducer distribution; users see letters appear in tiles on submission; input placeholder hint (was Phase 12)
+- [x] **Phase 10: Pre-fill** — `SetWordLengths` intent extended with `initialLetters` + reducer distribution; users see letters appear in tiles on submission; input placeholder hint (was Phase 12)
 - [ ] **Phase 11: Word Wrap** — Long words wrap onto continuation rows; drag-and-drop works across all rows
 
 ## Phase Details
@@ -62,7 +62,7 @@ Plans:
 Plans:
 - [x] 10-01-PLAN.md — TDD: extend SetWordLengths with initialLetters + reducer letter distribution (Wave 1)
 - [x] 10-02-PLAN.md — WordLengthInput placeholder hint + clear-on-success (Wave 1)
-- [ ] 10-03-PLAN.md — Wire parseSmartInput into GridScreen submission flow + device verify (Wave 2)
+- [x] 10-03-PLAN.md — Wire parseSmartInput into GridScreen submission flow + device verify (Wave 2)
 
 ### Phase 11: Word Wrap
 **Goal**: Words with more tiles than fit on one screen row wrap onto continuation rows, with drag-and-drop working correctly across all rows on device.
@@ -92,5 +92,5 @@ Plans:
 | 7. Polish | v1.0 | 3/3 | Complete | 2026-06-09 |
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
 | 9. Parser Foundation | v1.1 | 1/1 | Complete | 2026-06-11 |
-| 10. Pre-fill | v1.1 | 1/3 | In Progress|  |
+| 10. Pre-fill | v1.1 | 3/3 | Complete | 2026-06-11 |
 | 11. Word Wrap | v1.1 | 0/? | Not started | - |
