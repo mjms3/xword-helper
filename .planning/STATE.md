@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
-status: "Roadmap defined; ready for `/gsd:plan-phase 9`"
+status: executing
 stopped_at: Phase 9 context gathered
-last_updated: "2026-06-10T20:25:44.575Z"
-last_activity: 2026-06-10 — v1.1 roadmap created (phases 9–12)
+last_updated: "2026-06-11T07:03:01.067Z"
+last_activity: 2026-06-11
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
   percent: 44
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** v1.1 Smart Input & Word Wrap — roadmap ready, planning Phase 9
+**Current focus:** Phase 09 — parser-foundation
 
 ## Current Position
 
-Phase: Phase 9 — Parser Foundation (not started)
-Plan: —
-Status: Roadmap defined; ready for `/gsd:plan-phase 9`
-Last activity: 2026-06-10 — v1.1 roadmap created (phases 9–12)
+Phase: 10
+Plan: Not started
+Status: Executing Phase 09
+Last activity: 2026-06-11
 
 Progress: [████░░░░░░] 44% (v1.0 complete; v1.1 0/4 phases)
 

@@ -44,7 +44,7 @@
 **Plans**: 1 plan
 
 Plans:
-- [ ] 09-01-PLAN.md — TDD: ParseSmartInput.kt + full unit test suite (RED then GREEN)
+- [x] 09-01-PLAN.md — TDD: ParseSmartInput.kt + full unit test suite (RED then GREEN)
 
 ### Phase 10: Pre-fill
 **Goal**: Users can type or paste any supported letter/length format into the input field and see tiles pre-populated immediately on submission, with the keyboard not opening.
