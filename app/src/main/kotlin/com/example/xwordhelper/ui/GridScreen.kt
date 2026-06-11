@@ -65,6 +65,7 @@ private val SCREEN_VERTICAL_PADDING = 32.dp
 private val INPUT_BELOW_SPACING = 24.dp
 private val WORD_ROW_SPACING = 24.dp
 private val TILE_HORIZONTAL_GAP = 4.dp
+private val CONTINUATION_ROW_SPACING = 4.dp
 private val TILE_MIN_SIZE = 24.dp
 private val TILE_MAX_SIZE = 56.dp
 
@@ -250,6 +251,7 @@ private fun TileGrid(
         val longestWord = uiState.wordLengths.maxOrNull() ?: 1
         val rawTileSize = (maxWidth - TILE_HORIZONTAL_GAP * (longestWord - 1)) / longestWord
         val tileSizeDp = rawTileSize.coerceIn(TILE_MIN_SIZE, TILE_MAX_SIZE)
+        val tilesPerRow = computeTilesPerRow(maxWidth, tileSizeDp, TILE_HORIZONTAL_GAP)
 
         DragAndDropContainer(state = dragState) {
             Column(
@@ -260,26 +262,32 @@ private fun TileGrid(
                     if (wordIndex > 0) {
                         Spacer(modifier = Modifier.height(WORD_ROW_SPACING))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(TILE_HORIZONTAL_GAP)) {
-                        range.forEach { flatIndex ->
-                            DraggableTile(
-                                tile = uiState.tiles[flatIndex],
-                                flatIndex = flatIndex,
-                                tileSizeDp = tileSizeDp,
-                                cursorIndex = cursorIndex,
-                                hoverTargetIndex = hoverTargetIndex,
-                                dragState = dragState,
-                                onTileTap = onTileTap,
-                                onSwap = onSwap,
-                                onDoubleTap = onDoubleTap,
-                                onDragStarted = { draggingFromIndex = flatIndex },
-                                onHoverEnter = { hoverTargetIndex = flatIndex },
-                                onHoverExit = { if (hoverTargetIndex == flatIndex) hoverTargetIndex = null },
-                                onDropped = {
-                                    draggingFromIndex = null
-                                    hoverTargetIndex = null
-                                },
-                            )
+                    val rows = computeRowChunks(range.toList(), tilesPerRow)
+                    rows.forEachIndexed { rowIndex, rowIndices ->
+                        if (rowIndex > 0) {
+                            Spacer(modifier = Modifier.height(CONTINUATION_ROW_SPACING))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(TILE_HORIZONTAL_GAP)) {
+                            rowIndices.forEach { flatIndex ->
+                                DraggableTile(
+                                    tile = uiState.tiles[flatIndex],
+                                    flatIndex = flatIndex,
+                                    tileSizeDp = tileSizeDp,
+                                    cursorIndex = cursorIndex,
+                                    hoverTargetIndex = hoverTargetIndex,
+                                    dragState = dragState,
+                                    onTileTap = onTileTap,
+                                    onSwap = onSwap,
+                                    onDoubleTap = onDoubleTap,
+                                    onDragStarted = { draggingFromIndex = flatIndex },
+                                    onHoverEnter = { hoverTargetIndex = flatIndex },
+                                    onHoverExit = { if (hoverTargetIndex == flatIndex) hoverTargetIndex = null },
+                                    onDropped = {
+                                        draggingFromIndex = null
+                                        hoverTargetIndex = null
+                                    },
+                                )
+                            }
                         }
                     }
                 }
