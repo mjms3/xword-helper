@@ -49,14 +49,57 @@
 
 ---
 
+---
+
+## Milestone: v1.1 Smart Input & Word Wrap
+
+**Shipped:** 2026-06-11
+**Phases:** 3 (9–11) | **Plans:** 6 | **Timeline:** 2 days (2026-06-10 → 2026-06-11)
+
+### What Was Built
+
+1. Pure `parseSmartInput()` with anchored regex; 27-test TDD suite; 3-form grammar (letters-only, letters+suffix, numeric-only passthrough)
+2. `SetWordLengths` extended with `initialLetters`; reducer distributes letters left-to-right with surplus discard, deficit null-padding, keyboard suppression
+3. Input field placeholder hint ("New session (e.g. decanters4,3)") — inline, no separate dialog
+4. End-to-end wiring: `parseSmartInput` in `GridScreen`; `focusTileRequested` flag for post-submit focus redirect
+5. Pure `computeTilesPerRow`/`computeRowChunks` functions extracted via TDD — no Compose runtime, 9 JVM unit tests
+6. `TileGrid` chunked rendering: 4dp continuation-row gap vs 24dp inter-word gap; Robolectric tile-count assertions; drag-across-rows + orientation verified on device
+
+### What Worked
+
+- **Grammar simplification up front** — dropping comma-separated letter groups, numeric prefix, and `_` wildcard at planning time (Phase 9 context session) eliminated ambiguous edge cases before any tests were written; the final anchored regex is 3 branches instead of 7
+- **Pure function extraction for wrap** — isolating `computeTilesPerRow` and `computeRowChunks` into `WordWrap.kt` with no Compose imports made the arithmetic verifiable with fast JVM unit tests; the Robolectric layer only needed to assert that tiles render (not the math itself)
+- **MEDIUM-confidence blocker tracked explicitly** — compose-dnd drag-across-wrapped-rows was flagged at planning time as the one unverifiable-until-device risk; having it named made the device checkpoint non-negotiable and it passed cleanly on the first try
+- **`focusTileRequested` one-shot flag** — the post-submit focus bug (keyboard re-appearing instead of tile gaining focus) was fixed in Phase 10 by adding a dedicated flag to `GridUiState` rather than hacking the existing `keyboardRequested` logic; single-responsibility flag pattern is reusable
+
+### What Was Inefficient
+
+- **Plan 10-02 SUMMARY.md one-liner was malformed** — the executor agent's SUMMARY.md for plan 10-02 led with a lint-failure note instead of a description of what was built; the `summary-extract` CLI picked it up verbatim and polluted the MILESTONES.md accomplishments list (manually corrected)
+- **Wave 1 / Wave 2 worktree merge conflict** — the orchestrator's STATE.md update (from `state begin-phase`) raced with the executor agent's STATE.md update; required a manual conflict resolution after the worktree merge. The root cause is that `state begin-phase` writes to the working tree before the executor reads it from the worktree; consider running `state begin-phase` only after the first wave completes, or use a flag file rather than STATE.md for the status field
+
+### Patterns Established
+
+- `@file:Suppress("MagicNumber")` at file level for pure-function files with dp/constant literals (mirrors `GridScreen.kt` convention)
+- `internal fun` visibility for pure utility functions in the UI package — callers in the same package need no import; tests can call directly without reflection
+- One-shot flag pattern (`focusTileRequested`, previously `keyboardRequested`) for UI events that must be consumed exactly once by a `LaunchedEffect`
+- Robolectric wrap test pattern: assert `assertCountEquals(N)` on `testTag("tile")` to verify no tiles are dropped regardless of row layout
+
+### Key Lessons
+
+- **Pure function extraction is worth the file boundary** — `WordWrap.kt` is only 19 lines, but the test boundary it creates (9 JVM unit tests with zero Compose dependency) paid for itself during plan 11-02's Robolectric step, which needed only a count assertion rather than an arithmetic test
+- **State file conflicts are a GSD parallel-execution footgun** — orchestrator-level STATE.md writes (e.g. `state begin-phase`) and executor-level STATE.md writes happen in separate worktrees; they will conflict on merge if both run before the branch is synced. The simplest mitigation is to defer orchestrator state writes until after the executor's worktree is merged
+- **v1.1 shipped in 2 days because v1.0 was clean** — the MVI architecture, flat-index tile scheme, and compose-dnd setup from v1.0 required zero modification for word wrap; the flat-index invariant (never renumber, always index into uiState.tiles) was an architectural commitment that paid off across three phases
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v1.0 |
-|--------|------|
-| Duration | 21 days |
-| Phases | 8 |
-| Plans | 24 |
-| Unit tests | 84 |
-| Kotlin LOC | 3,074 |
-| Device bugs found at verification | 5 |
-| Bugs caught by unit tests first | ~12 |
+| Metric | v1.0 | v1.1 |
+|--------|------|------|
+| Duration | 21 days | 2 days |
+| Phases | 8 | 3 |
+| Plans | 24 | 6 |
+| Unit tests | 84 | 133 (+49) |
+| Kotlin LOC | 3,074 | 3,623 (+549) |
+| Device bugs found at verification | 5 | 1 (focus redirect) |
+| Bugs caught by unit tests first | ~12 | ~8 |

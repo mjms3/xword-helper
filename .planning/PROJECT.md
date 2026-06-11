@@ -2,7 +2,7 @@
 
 ## What This Is
 
-An Android anagram scratch pad for crossword solvers. Users specify word lengths (e.g. "7,3"), type their available letters into the resulting tile grid, and drag tiles freely between any slot to explore arrangements. Known letters can be fixed in place so they don't move while the rest are rearranged. Multiple sessions are saved and can be switched between, persisting across app restarts.
+An Android anagram scratch pad for crossword solvers. Users type word lengths (e.g. "7,3") or a letter string (e.g. "decanters4,3") into the input field; tiles appear pre-filled and correctly sized. Letters can be dragged freely between any slot, fixed in place with a double-tap to keep known letters from moving, and long words wrap across continuation rows when they exceed the screen width. Multiple sessions are saved and switch seamlessly, persisting across app restarts.
 
 ## Core Value
 
@@ -10,11 +10,11 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 ## Current State
 
-**Version:** v1.0 — shipped 2026-06-10; v1.1 Phases 9–11 complete 2026-06-11
+**Version:** v1.1 Smart Input & Word Wrap — shipped 2026-06-11
 **Platform:** Android (minSdk 24, targetSdk 35)
 **Architecture:** Kotlin 2.3.0 + Jetpack Compose (Material 3) + MVI ViewModel + Room + DataStore
-**Production Kotlin LOC:** ~1,620 (test: ~1,870)
-**Test count:** 124 unit tests (JVM via Robolectric); 0 instrumented tests
+**Production Kotlin LOC:** ~1,605 (test: ~2,018)
+**Test count:** 133 unit tests (JVM via Robolectric); 0 instrumented tests
 
 ## Requirements
 
@@ -46,25 +46,22 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - ✓ SESS-08: Active session row visually distinct in history sheet — v1.0
 - ✓ SESS-09: App restart (including force-stop) restores last active session — v1.0
 
-### Validated (v1.1 Phase 10)
+### Validated (v1.1)
 
-- ✓ INPUT-01: Typing a plain letter string (e.g. "decanters") creates a single-word grid with all tiles pre-filled — Phase 10
-- ✓ INPUT-04: Typing letters with a numeric suffix (e.g. "decanters4,3") creates declared word lengths with tiles pre-filled left-to-right — Phase 10
-- ✓ INPUT-07: Surplus letters beyond grid capacity are discarded silently; deficit leaves trailing tiles empty — Phase 10
-- ✓ INPUT-08: Existing numeric-only input (e.g. "4,3") continues to work unchanged — Phase 10
-- ✓ INPUT-09: Pre-filled tiles start unfixed (draggable, not fixed-green) — Phase 10
-- ✓ INPUT-10: Letter-based submission does not open the software keyboard; focus moves to first empty tile — Phase 10
-- ✓ HELP-01/02/03: Input field placeholder shows "New session (e.g. decanters4,3)" — no separate dialog needed — Phase 10
+- ✓ INPUT-01: Typing a plain letter string (e.g. "decanters") creates a single-word grid with all tiles pre-filled — v1.1
+- ✓ INPUT-04: Typing letters with a numeric suffix (e.g. "decanters4,3") creates declared word lengths with tiles pre-filled left-to-right — v1.1
+- ✓ INPUT-07: Surplus letters beyond grid capacity are discarded silently; deficit leaves trailing tiles empty — v1.1
+- ✓ INPUT-08: Existing numeric-only input (e.g. "4,3") continues to work unchanged — v1.1
+- ✓ INPUT-09: Pre-filled tiles start unfixed (draggable, not fixed-green) — v1.1
+- ✓ INPUT-10: Letter-based submission does not open the software keyboard; focus moves to first empty tile — v1.1
+- ✓ HELP-01/02/03: Input field placeholder shows "New session (e.g. decanters4,3)" inline — v1.1
+- ✓ WRAP-01: Long words wrap onto continuation rows with no horizontal scroll and no tile overlap — v1.1
+- ✓ WRAP-02: Same `tileSizeDp` formula and gap apply on every row of the same word — v1.1
+- ✓ WRAP-03: Continuation rows use 4dp gap; distinct words use 24dp gap — v1.1
+- ✓ WRAP-04: Dragging a tile across wrapped rows swaps correctly (flat index scheme unchanged) — v1.1
+- ✓ WRAP-05: Orientation change recomputes wrap layout without resetting tile letters or fixed state — v1.1
 
-### Validated (v1.1 Phase 11)
-
-- ✓ WRAP-01: Long words wrap onto continuation rows with no horizontal scroll and no tile overlap — Phase 11
-- ✓ WRAP-02: Same `tileSizeDp` formula and gap apply on every row of the same word — Phase 11
-- ✓ WRAP-03: Continuation rows use 4dp gap; distinct words use 24dp gap — Phase 11
-- ✓ WRAP-04: Dragging a tile across wrapped rows swaps correctly (flat index scheme unchanged) — Phase 11
-- ✓ WRAP-05: Orientation change recomputes wrap layout without resetting tile letters or fixed state — Phase 11
-
-### Active (v1.1 candidates)
+### Active (v1.2 candidates)
 
 - [ ] INTERACT-V2-01: Undo the last tile drag (single-level undo)
 - [ ] INTERACT-V2-02: Clear all unfixed tiles in one tap (reset guesses, keep fixed letters)
@@ -79,25 +76,16 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - Account / sign-in — no data to sync; GDPR surface area for zero benefit
 - Push notifications — no recurring content or social features
 - Analytics SDKs with phone-home — use Android Vitals in Play Console instead
-- Onboarding tutorial / walkthrough — three interactions are self-evident
+- Onboarding tutorial / walkthrough — interactions are self-evident
 - Social sharing of arrangements — outside the solving workflow
 - Haptic feedback — deferred to keep v1 scope tight
+- `TooltipBox` / `PlainTooltip` for input help — `@ExperimentalMaterial3Api` + 200dp width limit; placeholder is sufficient
+- Horizontal scroll for long words — destroys spatial overview; word wrap is the correct solution
 
-## Current Milestone: v1.1 Smart Input & Word Wrap
+## Shipped Milestones
 
-**Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
-
-**Target features:**
-- Smart grid input: 3-form grammar — pure numeric passthrough (`7,3`), pure letters (`decanters`), letters+suffix (`decanters4,3`); spaces stripped; anything else returns null (strict)
-- Tile pre-fill: letters distributed left-to-right across word slots automatically
-- Word wrap: long words wrap onto a continuation row within the same logical word
-- Input tooltip: ⓘ icon beside the input field explaining supported formats
-
-**Grammar simplification (Phase 9 decision):** Comma/space-separated letter groups, numeric-prefix+letters, and underscore blank placeholder were removed to keep the grammar unambiguous. Phase 9 complete — parser fully tested and merged.
-
-**Phase 10 complete (2026-06-11):** Smart input is fully wired. `SetWordLengths` carries `initialLetters`; `handleSetWordLengths` distributes letters left-to-right with surplus/deficit handling; `parseSmartInput` replaces `parseWordLengths` in `GridScreen`; `WordLengthInput` shows the format hint placeholder and clears on accepted submit; `focusTileRequested` flag ensures post-submit focus moves to the first empty tile regardless of keyboard state. All 9 INPUT/HELP requirements validated.
-
-**Phase 11 complete (2026-06-11):** Word wrap is fully implemented. `WordWrap.kt` provides two pure functions (`computeTilesPerRow`, `computeRowChunks`) extracted via TDD (RED then GREEN). `TileGrid` now chunkes each word range and emits one `Row` per chunk with `CONTINUATION_ROW_SPACING = 4.dp` between rows and the existing `WORD_ROW_SPACING = 24.dp` between distinct words. Flat indices and compose-dnd setup are unchanged, so drag-across-rows works without modification. Device checkpoint confirmed all 5 WRAP requirements including the MEDIUM-confidence drag-across-rows smoke test.
+- **v1.0 MVP** — Phases 1–8, shipped 2026-06-10. Full grid scratch pad: word-length input, tile fill, drag swap, fix/unfix, Material 3 polish, Room + DataStore session persistence.
+- **v1.1 Smart Input & Word Wrap** — Phases 9–11, shipped 2026-06-11. Smart 3-form grammar parser, tile pre-fill, input placeholder hint, pure word-wrap arithmetic, multi-row TileGrid rendering.
 
 ## Context
 
@@ -110,8 +98,8 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 ## Constraints
 
-- **Platform**: Android (Play Store target, minSdk 24) — iOS not ruled out but not in scope for v1
-- **External dependencies**: None in v1 — no dictionary API, no network calls
+- **Platform**: Android (Play Store target, minSdk 24) — iOS not ruled out but not in scope
+- **External dependencies**: None — no dictionary API, no network calls
 - **Framework**: Native Kotlin + Jetpack Compose (decided after research in Phase 1)
 
 ## Key Decisions
@@ -124,6 +112,9 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 | Session data model: single entity with JSON column vs relational | Tiles always read/written as a unit; no partial-tile queries needed | Single SessionEntity with tilesJson TypeConverter — June 2026 ✓ Good |
 | KSP + AGP 9.2.0 compatibility | AGP 9 built-in Kotlin conflicts with standalone KSP 2.3.0 | android.builtInKotlin=false + android.newDsl=false — transitional, removed in AGP 10.0 — ⚠️ Revisit on AGP upgrade |
 | Session eviction: on-demand vs immediate | On-demand (per new session) caused stale-limit bug on real device; immediate update needed | setMaxSessions() optimistic update + evictToLimit() on both new session and limit change — June 2026 ✓ Good |
+| Smart input grammar: 6 forms vs 3 forms | Comma-separated letter groups, numeric prefix, and `_` wildcard added ambiguity with no user benefit | 3-form grammar (letters-only, letters+suffix, numeric-only) with anchored regex — June 2026 ✓ Good |
+| Pre-fill via SetWordLengths vs separate PrefillTiles intent | One user action = one intent; separate intent adds no clarity and risks silent omission in isTileModifyingIntent | initialLetters field on SetWordLengths; reducer handles distribution — June 2026 ✓ Good |
+| Word wrap: computeRowChunks vs FlowRow | FlowRow creates circular tile-size/wrap-width dependency; manual chunking is O(n), testable without Compose runtime | Pure computeTilesPerRow + computeRowChunks functions — June 2026 ✓ Good |
 
 ## Evolution
 
@@ -136,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-11 — Phase 11 Word Wrap complete*
+*Last updated: 2026-06-11 — v1.1 Smart Input & Word Wrap complete*

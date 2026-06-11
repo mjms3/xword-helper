@@ -1,5 +1,23 @@
 # Milestones: Xword Helper
 
+## v1.1 Smart Input & Word Wrap (Shipped: 2026-06-11)
+
+**Phases completed:** 3 phases, 6 plans, 10 tasks
+
+**Key accomplishments:**
+
+1. **Smart input parser** — Pure `parseSmartInput()` with anchored regex; 27-test TDD suite covering 3-form grammar (letters-only, letters+suffix, numeric-only passthrough)
+2. **Tile pre-fill** — `SetWordLengths` extended with `initialLetters`; reducer distributes letters left-to-right with surplus discard, deficit null-padding, keyboard suppression, and auto-save
+3. **Placeholder hint** — Input field shows "New session (e.g. decanters4,3)" so users discover the format; clears on accepted submission
+4. **End-to-end wiring** — `parseSmartInput` replaces `parseWordLengths` in `GridScreen`; `focusTileRequested` flag moves focus to first empty tile after letter submission; device-verified
+5. **Word-wrap arithmetic** — Pure `computeTilesPerRow` / `computeRowChunks` extracted via TDD with 9 JVM unit tests; no Compose runtime dependency
+6. **Word-wrap rendering** — `TileGrid` chunked rendering with 4dp continuation-row gap vs 24dp inter-word gap; Robolectric tile-count tests; drag-across-rows and orientation verified on device
+
+### Archive
+
+- `.planning/milestones/v1.1-ROADMAP.md` — full phase details
+- `.planning/milestones/v1.1-REQUIREMENTS.md` — all 14 requirements with outcomes
+
 ---
 
 ## v1.0 MVP — SHIPPED 2026-06-10
