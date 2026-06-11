@@ -26,7 +26,7 @@
 **Milestone Goal:** Make the app faster to use by accepting letters directly as input (with tile pre-fill) and handling long words gracefully via row wrapping.
 
 - [x] **Phase 9: Parser Foundation** — Pure `ParseSmartInput.kt` + full test suite; unblocks all other v1.1 phases (1/1 plan — completed 2026-06-11)
-- [ ] **Phase 10: Pre-fill** — `PrefillTiles` ViewModel intent + reducer; users see letters appear in tiles on submission; input placeholder hint (was Phase 12)
+- [ ] **Phase 10: Pre-fill** — `SetWordLengths` intent extended with `initialLetters` + reducer distribution; users see letters appear in tiles on submission; input placeholder hint (was Phase 12)
 - [ ] **Phase 11: Word Wrap** — Long words wrap onto continuation rows; drag-and-drop works across all rows
 
 ## Phase Details
@@ -52,12 +52,17 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Typing a plain letter string (e.g. "decanters") and submitting creates a single-word grid with all tiles filled
   2. Typing letters with a numeric suffix (e.g. "decanters4,3") creates the declared word lengths with letters distributed left-to-right; surplus letters discarded, deficit leaves trailing tiles empty
-  3. Existing numeric-only input (e.g. "7,3") continues to create an empty grid without regression; `PrefillTiles` intent is included in `isTileModifyingIntent()` so pre-filled tiles auto-save
+  3. Existing numeric-only input (e.g. "7,3") continues to create an empty grid without regression; pre-filled tiles auto-save (handled inside `handleSetWordLengths`; no separate `PrefillTiles` intent per D-16)
   4. Pre-filled tiles are unfixed (draggable, not fixed-green)
   5. Submitting any letter-containing input does not open the software keyboard
   6. Input field shows a placeholder or inline hint (e.g. "decanters4,3") so users can discover the letter-entry format without a separate help screen
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 10-01-PLAN.md — TDD: extend SetWordLengths with initialLetters + reducer letter distribution (Wave 1)
+- [ ] 10-02-PLAN.md — WordLengthInput placeholder hint + clear-on-success (Wave 1)
+- [ ] 10-03-PLAN.md — Wire parseSmartInput into GridScreen submission flow + device verify (Wave 2)
 
 ### Phase 11: Word Wrap
 **Goal**: Words with more tiles than fit on one screen row wrap onto continuation rows, with drag-and-drop working correctly across all rows on device.
@@ -87,5 +92,5 @@ Plans:
 | 7. Polish | v1.0 | 3/3 | Complete | 2026-06-09 |
 | 8. Session History | v1.0 | 7/7 | Complete | 2026-06-10 |
 | 9. Parser Foundation | v1.1 | 1/1 | Complete | 2026-06-11 |
-| 10. Pre-fill | v1.1 | 0/? | Not started | - |
+| 10. Pre-fill | v1.1 | 0/3 | Not started | - |
 | 11. Word Wrap | v1.1 | 0/? | Not started | - |
