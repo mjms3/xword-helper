@@ -2,7 +2,7 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
-status: completed
+status: executing
 stopped_at: Completed 11-word-wrap-01-PLAN.md
 last_updated: "2026-06-11T11:39:10.025Z"
 last_activity: 2026-06-11
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** Fast, tactile rearrangement of letters within a correctly-sized grid — no paper, no mental juggling.
-**Current focus:** Phase 10 — pre-fill
+**Current focus:** Phase 11 — word-wrap
 
 ## Current Position
 
-Phase: 11
-Plan: Not started
-Status: Phase 10 complete; Phase 11 (Word Wrap) next
-Last activity: 2026-06-11
+Phase: 11 (word-wrap) — EXECUTING
+Plan: 1 of 2
+Status: Executing Phase 11
+Last activity: 2026-06-11 -- Phase 11 execution started
 
 Progress: [███████░░░] 75% (v1.0 complete; v1.1 2/3 phases done)
 
