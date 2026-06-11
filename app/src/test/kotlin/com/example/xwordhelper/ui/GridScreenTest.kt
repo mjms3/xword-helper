@@ -39,7 +39,7 @@ class GridScreenTest {
                         wordRanges = listOf(0 until 7, 7 until 10),
                         wordLengths = listOf(7, 3),
                     ),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
             )
         }
         composeTestRule.onAllNodesWithTag("tile").assertCountEquals(10)
@@ -50,7 +50,7 @@ class GridScreenTest {
         composeTestRule.setContent {
             GridScreenContent(
                 uiState = GridUiState(),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
             )
         }
         composeTestRule.onAllNodesWithTag("tile").assertCountEquals(0)
@@ -72,7 +72,7 @@ class GridScreenTest {
                         wordRanges = listOf(0 until 3),
                         wordLengths = listOf(3),
                     ),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
             )
         }
         composeTestRule.onAllNodesWithContentDescription("fixed").assertCountEquals(2)
@@ -95,7 +95,7 @@ class GridScreenTest {
                         wordRanges = listOf(0 until 3),
                         wordLengths = listOf(3),
                     ),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
             )
         }
         composeTestRule.onNodeWithText("A").assertExists()
@@ -108,7 +108,10 @@ class GridScreenTest {
         composeTestRule.setContent {
             GridScreenContent(
                 uiState = GridUiState(),
-                onWordLengthsSubmitted = { submitted = it },
+                onWordLengthsSubmitted = {
+                    submitted = it
+                    true
+                },
             )
         }
         composeTestRule.onNodeWithTag("word_length_input").performTextInput("7,3")
@@ -131,7 +134,7 @@ class GridScreenTest {
                         wordRanges = listOf(0 until 2),
                         wordLengths = listOf(2),
                     ),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
             )
         }
         composeTestRule.onNodeWithTag("tile_0").assertExists()
@@ -151,7 +154,7 @@ class GridScreenTest {
                         wordLengths = listOf(3),
                         cursorIndex = 1,
                     ),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
                 onTileTap = {},
             )
         }
@@ -172,7 +175,7 @@ class GridScreenTest {
                         wordLengths = listOf(3),
                         cursorIndex = 0,
                     ),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
                 onTileTap = { tapped = it },
             )
         }
@@ -197,7 +200,7 @@ class GridScreenTest {
         composeTestRule.setContent {
             GridScreenContent(
                 uiState = makeUiStateWithTiles(4),
-                onWordLengthsSubmitted = {},
+                onWordLengthsSubmitted = { false },
                 cursorIndex = 0,
                 onTileTap = { tileTapCount++ },
             )

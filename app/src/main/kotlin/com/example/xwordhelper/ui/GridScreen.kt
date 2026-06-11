@@ -120,9 +120,14 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
             uiState = uiState,
             extraTopPadding = innerPadding.calculateTopPadding(),
             onWordLengthsSubmitted = { raw ->
-                val parsed = parseWordLengths(raw)
+                val parsed = parseSmartInput(raw)
                 if (parsed != null) {
-                    viewModel.handleIntent(GridIntent.SetWordLengths(parsed))
+                    viewModel.handleIntent(
+                        GridIntent.SetWordLengths(parsed.wordLengths, parsed.letters),
+                    )
+                    true
+                } else {
+                    false
                 }
             },
             cursorIndex = uiState.cursorIndex,
@@ -178,7 +183,7 @@ fun GridScreen(viewModel: GridViewModel = viewModel()) {
 @Composable
 internal fun GridScreenContent(
     uiState: GridUiState,
-    onWordLengthsSubmitted: (String) -> Unit,
+    onWordLengthsSubmitted: (String) -> Boolean,
     cursorIndex: Int = 0,
     extraTopPadding: Dp = 0.dp,
     onTileTap: (Int) -> Unit = {},
@@ -211,10 +216,7 @@ internal fun GridScreenContent(
         tileInput()
         Column {
             WordLengthInput(
-                onSubmit = { text ->
-                    onWordLengthsSubmitted(text)
-                    false
-                },
+                onSubmit = onWordLengthsSubmitted,
             )
             Spacer(modifier = Modifier.height(INPUT_BELOW_SPACING))
             TileGrid(
