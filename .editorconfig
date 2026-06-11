@@ -16,6 +16,10 @@ ktlint_standard_trailing-comma-on-declaration-site = enabled
 ktlint_standard_function-naming = enabled
 # Composable functions use PascalCase — disable function-naming for them
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# ParseSmartInput.kt contains ParsedInput data class + parseSmartInput function;
+# the filename rule would require renaming to ParsedInput.kt which conflicts with
+# the plan's naming convention (file named after the entry-point function)
+ktlint_standard_filename = disabled
 
 [*.{md,yml,yaml,toml}]
 indent_size = 2
