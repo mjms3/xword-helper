@@ -3,6 +3,7 @@ package com.example.xwordhelper.intent
 sealed class GridIntent {
     data class SetWordLengths(
         val lengths: List<Int>,
+        val initialLetters: List<Char> = emptyList(),
     ) : GridIntent()
 
     data class TypeLetter(

@@ -119,7 +119,7 @@ class GridViewModel(
         intent: GridIntent,
     ): GridUiState =
         when (intent) {
-            is GridIntent.SetWordLengths -> handleSetWordLengths(intent.lengths)
+            is GridIntent.SetWordLengths -> handleSetWordLengths(intent.lengths, intent.initialLetters)
             is GridIntent.TypeLetter -> handleTypeLetter(state, intent.index, intent.char)
             is GridIntent.SwapTiles -> handleSwapTiles(state, intent.fromIndex, intent.toIndex)
             is GridIntent.ToggleFixed -> handleToggleFixed(state, intent.index)
@@ -130,10 +130,25 @@ class GridViewModel(
             is GridIntent.DeleteSession -> state
         }
 
-    private fun handleSetWordLengths(lengths: List<Int>): GridUiState {
+    private fun handleSetWordLengths(
+        lengths: List<Int>,
+        initialLetters: List<Char> = emptyList(),
+    ): GridUiState {
         val currentState = mutableUiState.value
         val currentActiveId = activeSessionId
         val tileConverter = TileListConverter()
+        val ranges = computeWordRanges(lengths)
+        val tiles =
+            lengths.flatMapIndexed { wordIndex, length ->
+                val rangeStart = ranges[wordIndex].first
+                List(length) { slotIndex ->
+                    Tile(
+                        id = rangeStart + slotIndex,
+                        letter = initialLetters.getOrNull(rangeStart + slotIndex),
+                        isFixed = false,
+                    )
+                }
+            }
         viewModelScope.launch {
             if (currentActiveId != 0L) {
                 sessionRepo.saveSession(
@@ -151,7 +166,7 @@ class GridViewModel(
                     SessionEntity(
                         id = 0L,
                         wordLengths = lengths.joinToString(","),
-                        tilesJson = tileConverter.fromTileList(emptyList()),
+                        tilesJson = tileConverter.fromTileList(tiles),
                         createdAt = newCreatedAt,
                     ),
                 )
@@ -159,25 +174,12 @@ class GridViewModel(
             activeSessionCreatedAt = newCreatedAt
             evictToLimit()
         }
-        // Synchronous UI reset — happens immediately regardless of coroutine
-        val ranges = computeWordRanges(lengths)
-        val tiles =
-            lengths.flatMapIndexed { wordIndex, length ->
-                val rangeStart = ranges[wordIndex].first
-                List(length) { slotIndex ->
-                    Tile(
-                        id = rangeStart + slotIndex,
-                        letter = null,
-                        isFixed = false,
-                    )
-                }
-            }
         return GridUiState(
             tiles = tiles,
             wordRanges = ranges,
             wordLengths = lengths,
-            cursorIndex = 0,
-            keyboardRequested = true,
+            cursorIndex = if (tiles.isEmpty()) 0 else minOf(initialLetters.size, tiles.size - 1),
+            keyboardRequested = initialLetters.isEmpty(),
         )
     }
 

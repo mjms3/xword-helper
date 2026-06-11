@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Smart Input & Word Wrap
 status: executing
-stopped_at: Phase 10 context gathered
-last_updated: "2026-06-11T07:27:12.266Z"
+stopped_at: Completed 10-pre-fill 10-01-PLAN.md
+last_updated: "2026-06-11T07:31:44.796Z"
 last_activity: 2026-06-11 -- Phase 10 execution started
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 44
 ---
 
@@ -78,6 +78,7 @@ Progress: [████░░░░░░] 44% (v1.0 complete; v1.1 0/4 phases)
 | Phase 08-session-history P05 | 3 | 1 tasks | 1 files |
 | Phase 08-session-history P06 | 2 | 2 tasks | 3 files |
 | Phase 08-session-history P07 | 30 | 2 tasks | 3 files |
+| Phase 10-pre-fill P01 | 220 | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -155,6 +156,9 @@ Recent decisions affecting current work:
 - [v1.1 Roadmap]: detekt `ReturnCount` pitfall for multi-branch parser — use `when` expression + `classifyToken()` named function
 - [v1.1 Roadmap]: Word wrap uses manual `computeRowChunks()` not `FlowRow` — circular tile-size dependency confirmed analytically
 - [v1.1 Roadmap]: Tooltip approach is `AlertDialog`, not `TooltipBox` — avoids gesture conflict with tile double-tap; stable API
+- [Phase 10-pre-fill]: D-10: initialLetters added to SetWordLengths (not a separate PrefillTiles intent) — one user action maps to one intent
+- [Phase 10-pre-fill]: D-11/D-12: keyboardRequested = initialLetters.isEmpty(); cursorIndex = minOf(initialLetters.size, tiles.size-1)
+- [Phase 10-pre-fill]: D-16: handleSetWordLengths auto-saves new session with pre-filled tiles (not emptyList); tiles computed before coroutine launch for safe capture
 
 ### Roadmap Evolution
 
@@ -175,9 +179,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T07:17:00.051Z
-Stopped at: Phase 10 context gathered
-Resume file: .planning/phases/10-pre-fill/10-CONTEXT.md
+Last session: 2026-06-11T07:31:44.794Z
+Stopped at: Completed 10-pre-fill 10-01-PLAN.md
+Resume file: None
 
 ### Quick Tasks Completed
 

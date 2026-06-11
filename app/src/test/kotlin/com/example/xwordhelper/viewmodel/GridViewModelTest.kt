@@ -248,4 +248,64 @@ class GridViewModelTest {
             viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
             assertEquals(0, viewModel.uiState.value.cursorIndex)
         }
+
+    @Test
+    fun prefillFillsTilesLeftToRight() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(4, 3), "DECANTERS".toList()))
+            val state = viewModel.uiState.value
+            assertEquals(7, state.tiles.size)
+            assertEquals(listOf('D', 'E', 'C', 'A', 'N', 'T', 'E'), state.tiles.map { it.letter })
+        }
+
+    @Test
+    fun prefillSurplusLettersDiscarded() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABCDE".toList()))
+            val state = viewModel.uiState.value
+            assertEquals(3, state.tiles.size)
+            assertEquals(listOf('A', 'B', 'C'), state.tiles.map { it.letter })
+        }
+
+    @Test
+    fun prefillDeficitLeavesTrailingTilesNull() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5), "AB".toList()))
+            val state = viewModel.uiState.value
+            assertEquals(listOf('A', 'B', null, null, null), state.tiles.map { it.letter })
+        }
+
+    @Test
+    fun prefillTilesAreUnfixed() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABC".toList()))
+            val state = viewModel.uiState.value
+            assertTrue(state.tiles.all { !it.isFixed })
+        }
+
+    @Test
+    fun prefillSuppressesKeyboard() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABC".toList()))
+            assertFalse(viewModel.uiState.value.keyboardRequested)
+        }
+
+    @Test
+    fun numericOnlyStillRequestsKeyboard() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(7, 3)))
+            val state = viewModel.uiState.value
+            assertTrue(state.keyboardRequested)
+            assertTrue(state.tiles.all { it.letter == null })
+        }
+
+    @Test
+    fun prefillCursorAtFirstEmptyTile() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(5), "AB".toList()))
+            assertEquals(2, viewModel.uiState.value.cursorIndex)
+
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3), "ABC".toList()))
+            assertEquals(2, viewModel.uiState.value.cursorIndex)
+        }
 }
