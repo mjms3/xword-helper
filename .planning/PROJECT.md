@@ -10,11 +10,11 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 
 ## Current State
 
-**Version:** v1.0 — shipped 2026-06-10; v1.1 Phase 9 complete 2026-06-11
+**Version:** v1.0 — shipped 2026-06-10; v1.1 Phases 9–10 complete 2026-06-11
 **Platform:** Android (minSdk 24, targetSdk 35)
 **Architecture:** Kotlin 2.3.0 + Jetpack Compose (Material 3) + MVI ViewModel + Room + DataStore
-**Production Kotlin LOC:** ~1,560 (test: ~1,750)
-**Test count:** 111 unit tests (JVM via Robolectric); 0 instrumented tests
+**Production Kotlin LOC:** ~1,620 (test: ~1,870)
+**Test count:** 124 unit tests (JVM via Robolectric); 0 instrumented tests
 
 ## Requirements
 
@@ -46,6 +46,16 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - ✓ SESS-08: Active session row visually distinct in history sheet — v1.0
 - ✓ SESS-09: App restart (including force-stop) restores last active session — v1.0
 
+### Validated (v1.1 Phase 10)
+
+- ✓ INPUT-01: Typing a plain letter string (e.g. "decanters") creates a single-word grid with all tiles pre-filled — Phase 10
+- ✓ INPUT-04: Typing letters with a numeric suffix (e.g. "decanters4,3") creates declared word lengths with tiles pre-filled left-to-right — Phase 10
+- ✓ INPUT-07: Surplus letters beyond grid capacity are discarded silently; deficit leaves trailing tiles empty — Phase 10
+- ✓ INPUT-08: Existing numeric-only input (e.g. "4,3") continues to work unchanged — Phase 10
+- ✓ INPUT-09: Pre-filled tiles start unfixed (draggable, not fixed-green) — Phase 10
+- ✓ INPUT-10: Letter-based submission does not open the software keyboard; focus moves to first empty tile — Phase 10
+- ✓ HELP-01/02/03: Input field placeholder shows "New session (e.g. decanters4,3)" — no separate dialog needed — Phase 10
+
 ### Active (v1.1 candidates)
 
 - [ ] INTERACT-V2-01: Undo the last tile drag (single-level undo)
@@ -76,6 +86,8 @@ Fast, tactile rearrangement of letters within a correctly-sized grid — no pape
 - Input tooltip: ⓘ icon beside the input field explaining supported formats
 
 **Grammar simplification (Phase 9 decision):** Comma/space-separated letter groups, numeric-prefix+letters, and underscore blank placeholder were removed to keep the grammar unambiguous. Phase 9 complete — parser fully tested and merged.
+
+**Phase 10 complete (2026-06-11):** Smart input is fully wired. `SetWordLengths` carries `initialLetters`; `handleSetWordLengths` distributes letters left-to-right with surplus/deficit handling; `parseSmartInput` replaces `parseWordLengths` in `GridScreen`; `WordLengthInput` shows the format hint placeholder and clears on accepted submit; `focusTileRequested` flag ensures post-submit focus moves to the first empty tile regardless of keyboard state. All 9 INPUT/HELP requirements validated.
 
 ## Context
 
@@ -114,4 +126,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-10 — v1.1 milestone started*
+*Last updated: 2026-06-11 — Phase 10 Pre-fill complete*
