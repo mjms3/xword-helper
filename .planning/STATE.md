@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-11)
 Phase: v1.1 complete
 Plan: All 6 plans complete
 Status: Milestone shipped — v1.2 not yet defined
-Last activity: 2026-06-15 - Completed quick task 260615-cyg: fixed tile input protection bug
+Last activity: 2026-06-15 - Completed quick task 260615-d5z: added debug-only fixed-tile invariant guard to GridViewModel
 
 Progress: [██████████] 100% (v1.1 complete)
 
@@ -202,3 +202,4 @@ Resume file: None
 | 260606-en8 | Center tile rows horizontally in TileGrid (fillMaxWidth + CenterHorizontally on Column) | 2026-06-06 | f56f4a0 | [260606-en8-center-tile-rows-horizontally-in-tilegri](.planning/quick/260606-en8-center-tile-rows-horizontally-in-tilegri/) |
 | 260607-ri5 | Install Robolectric 4.16.1, migrate GridScreenTest + ExampleComposeTest to src/test JVM unit tests | 2026-06-07 | abee032 | [260607-ri5-install-roboelectric-and-migrate-connect](.planning/quick/260607-ri5-install-roboelectric-and-migrate-connect/) |
 | 260615-cyg | Fix fixed-tile bug: guard handleTypeLetter and handleBackspace against isFixed in GridViewModel | 2026-06-15 | 5101453 | [260615-cyg-the-fixed-tile-functionality-has-a-bug-c](.planning/quick/260615-cyg-the-fixed-tile-functionality-has-a-bug-c/) |
+| 260615-d5z | Add debug-only assertFixedLettersUnchanged guard to GridViewModel via BuildConfig.DEBUG | 2026-06-15 | ba7b2a5 | [260615-d5z-add-debug-only-assertion-to-gridviewmode](.planning/quick/260615-d5z-add-debug-only-assertion-to-gridviewmode/) |
