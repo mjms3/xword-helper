@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-11)
 Phase: v1.1 complete
 Plan: All 6 plans complete
 Status: Milestone shipped — v1.2 not yet defined
-Last activity: 2026-06-11 — v1.1 archived and tagged
+Last activity: 2026-06-15 - Completed quick task 260615-cyg: fixed tile input protection bug
 
 Progress: [██████████] 100% (v1.1 complete)
 
