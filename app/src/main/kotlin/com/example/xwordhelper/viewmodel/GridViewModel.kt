@@ -228,12 +228,13 @@ class GridViewModel(
         index: Int,
         char: Char,
     ): GridUiState {
-        if (index !in state.tiles.indices) return state
+        val target = state.tiles.getOrNull(index) ?: return state
+        if (target.isFixed) return state
         val updatedTiles =
             state.tiles
                 .toMutableList()
                 .also {
-                    it[index] = it[index].copy(letter = char)
+                    it[index] = target.copy(letter = char)
                 }.toList()
         return state.copy(tiles = updatedTiles)
     }
@@ -291,12 +292,16 @@ class GridViewModel(
         val cursor = state.cursorIndex
         val currentTile = state.tiles.getOrNull(cursor) ?: return state
         val newCursor = maxOf(0, cursor - 1)
-        val updatedTiles =
-            state.tiles
-                .toMutableList()
-                .also { it[cursor] = currentTile.copy(letter = null) }
-                .toList()
-        return state.copy(tiles = updatedTiles, cursorIndex = newCursor)
+        return if (currentTile.isFixed) {
+            state.copy(cursorIndex = newCursor)
+        } else {
+            val updatedTiles =
+                state.tiles
+                    .toMutableList()
+                    .also { it[cursor] = currentTile.copy(letter = null) }
+                    .toList()
+            state.copy(tiles = updatedTiles, cursorIndex = newCursor)
+        }
     }
 
     private fun buildEmptyTiles(
