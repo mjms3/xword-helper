@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -24,7 +23,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.example.xwordhelper.model.Tile
 
-private const val SENTINEL = "0"
+private const val SENTINEL_LENGTH = 28
+private val SENTINEL = "0".repeat(SENTINEL_LENGTH)
 
 internal data class TileInputContext(
     val tiles: List<Tile>,
@@ -35,7 +35,6 @@ internal data class TileInputContext(
     val onBackspace: () -> Unit,
 )
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TileGridInput(
     tiles: List<Tile>,
@@ -78,7 +77,6 @@ fun TileGridInput(
     )
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 internal fun handleBufferChange(
     previous: String,
     next: String,
@@ -99,8 +97,9 @@ internal fun handleBufferChange(
             SENTINEL
         }
         next.length < previous.length -> {
-            context.onBackspace()
-            SENTINEL
+            val deleteCount = previous.length - next.length
+            repeat(deleteCount) { context.onBackspace() }
+            if (next.length <= 1) SENTINEL else next
         }
         else -> SENTINEL
     }

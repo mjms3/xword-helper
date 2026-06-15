@@ -4,21 +4,22 @@ import com.example.xwordhelper.model.Tile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private val FULL_SENTINEL = "0".repeat(28)
+
 class TileGridInputTest {
-    // Bug 1 regression: sentinel "0" never dispatches a letter on spurious duplication
+    // Bug 1 regression: sentinel never dispatches a letter on spurious duplication
     @Test
     fun spuriousSentinelDuplicationDoesNotDispatchLetter() {
         var dispatched: Char? = null
         var backspaceDispatched = false
 
-        // Simulate Gboard firing "00" after a buffer reset (spurious duplicate)
+        // Simulate Gboard firing a 29-char buffer after a reset (spurious duplicate)
         val result =
             handleBufferChange(
-                previous = "0",
-                next = "00",
+                previous = FULL_SENTINEL,
+                next = FULL_SENTINEL + "0",
                 context =
                     makeFakeContext(
                         tileCount = 4,
@@ -30,7 +31,7 @@ class TileGridInputTest {
 
         assertNull(dispatched)
         assertFalse(backspaceDispatched)
-        assertEquals("0", result)
+        assertEquals(FULL_SENTINEL, result)
     }
 
     @Test
@@ -38,8 +39,8 @@ class TileGridInputTest {
         var dispatched: Char? = null
 
         handleBufferChange(
-            previous = "0",
-            next = "0c",
+            previous = FULL_SENTINEL,
+            next = FULL_SENTINEL + "c",
             context =
                 makeFakeContext(
                     tileCount = 4,
@@ -56,8 +57,8 @@ class TileGridInputTest {
         var dispatched: Char? = null
 
         handleBufferChange(
-            previous = "0",
-            next = "05",
+            previous = FULL_SENTINEL,
+            next = FULL_SENTINEL + "5",
             context =
                 makeFakeContext(
                     tileCount = 4,
@@ -69,22 +70,94 @@ class TileGridInputTest {
         assertNull(dispatched)
     }
 
+    // Draining sentinel: single deletion
     @Test
-    fun lengthDecreaseDispatchesBackspace() {
-        var backspaceDispatched = false
+    fun singleDeletionDispatchesOneBackspaceAndReturnsDrainedBuffer() {
+        var backspaceCount = 0
+        val previous = FULL_SENTINEL // 28 chars
+        val next = "0".repeat(27) // 27 chars
 
-        handleBufferChange(
-            previous = "0",
-            next = "",
-            context =
-                makeFakeContext(
-                    tileCount = 4,
-                    cursorIndex = 1,
-                    onBackspace = { backspaceDispatched = true },
-                ),
-        )
+        val result =
+            handleBufferChange(
+                previous = previous,
+                next = next,
+                context = makeFakeContext(tileCount = 4, onBackspace = { backspaceCount++ }),
+            )
 
-        assertTrue(backspaceDispatched)
+        assertEquals(1, backspaceCount)
+        assertEquals(next, result)
+    }
+
+    // Draining sentinel: triple deletion (GBoard word-delete can remove 3+ chars at once)
+    @Test
+    fun tripleDeletionDispatchesThreeBackspacesAndReturnsDrainedBuffer() {
+        var backspaceCount = 0
+        val previous = FULL_SENTINEL // 28 chars
+        val next = "0".repeat(25) // 25 chars
+
+        val result =
+            handleBufferChange(
+                previous = previous,
+                next = next,
+                context = makeFakeContext(tileCount = 4, onBackspace = { backspaceCount++ }),
+            )
+
+        assertEquals(3, backspaceCount)
+        assertEquals(next, result)
+    }
+
+    // Draining sentinel: near-empty reset — next.length == 1 triggers full SENTINEL reset
+    @Test
+    fun drainToOneChatResetsToFullSentinel() {
+        var backspaceCount = 0
+        val previous = "00" // 2 chars
+        val next = "0" // 1 char — triggers reset condition (next.length <= 1)
+
+        val result =
+            handleBufferChange(
+                previous = previous,
+                next = next,
+                context = makeFakeContext(tileCount = 4, onBackspace = { backspaceCount++ }),
+            )
+
+        assertEquals(1, backspaceCount)
+        assertEquals(FULL_SENTINEL, result)
+    }
+
+    // Draining sentinel: completely empty buffer also resets to full SENTINEL
+    @Test
+    fun drainToEmptyResetsToFullSentinel() {
+        var backspaceCount = 0
+        val previous = "0" // 1 char
+        val next = "" // 0 chars — next.length <= 1 so reset
+
+        val result =
+            handleBufferChange(
+                previous = previous,
+                next = next,
+                context = makeFakeContext(tileCount = 4, onBackspace = { backspaceCount++ }),
+            )
+
+        assertEquals(1, backspaceCount)
+        assertEquals(FULL_SENTINEL, result)
+    }
+
+    // Draining sentinel: buffer with more than 1 char remaining is NOT reset
+    @Test
+    fun drainAboveOneCharReturnsDrainedBufferWithoutReset() {
+        var backspaceCount = 0
+        val previous = "000" // 3 chars
+        val next = "00" // 2 chars — next.length > 1, so return next (not reset)
+
+        val result =
+            handleBufferChange(
+                previous = previous,
+                next = next,
+                context = makeFakeContext(tileCount = 4, onBackspace = { backspaceCount++ }),
+            )
+
+        assertEquals(1, backspaceCount)
+        assertEquals("00", result)
     }
 
     @Test
@@ -92,8 +165,8 @@ class TileGridInputTest {
         var count = 0
         val ctx = makeFakeContext(tileCount = 4, onBackspace = { count++ })
 
-        handleBufferChange("0", "", ctx)
-        handleBufferChange("0", "", ctx)
+        handleBufferChange(FULL_SENTINEL, "0".repeat(27), ctx)
+        handleBufferChange(FULL_SENTINEL, "0".repeat(27), ctx)
 
         assertEquals(2, count)
     }
