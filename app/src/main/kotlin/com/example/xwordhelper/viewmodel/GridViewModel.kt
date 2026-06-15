@@ -2,6 +2,7 @@ package com.example.xwordhelper.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.xwordhelper.BuildConfig
 import com.example.xwordhelper.data.db.SessionEntity
 import com.example.xwordhelper.data.db.TileListConverter
 import com.example.xwordhelper.data.repository.SessionRepository
@@ -19,6 +20,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+internal fun findMutatedFixedTile(
+    old: List<Tile>,
+    new: List<Tile>,
+): Tile? {
+    val newById = new.associateBy { it.id }
+    return old.firstOrNull { previous ->
+        previous.isFixed &&
+            newById[previous.id]?.let { it.letter != previous.letter } == true
+    }
+}
 
 @Suppress("TooManyFunctions")
 class GridViewModel(
@@ -84,8 +96,23 @@ class GridViewModel(
             is GridIntent.SwitchSession -> handleSwitchSession(intent.id)
             is GridIntent.DeleteSession -> handleDeleteSession(intent.id)
             else -> {
-                mutableUiState.value = reduce(mutableUiState.value, intent)
+                val previousTiles = mutableUiState.value.tiles
+                val newState = reduce(mutableUiState.value, intent)
+                assertFixedLettersUnchanged(previousTiles, newState.tiles)
+                mutableUiState.value = newState
                 if (isTileModifyingIntent(intent)) saveCurrentSession()
+            }
+        }
+    }
+
+    private fun assertFixedLettersUnchanged(
+        old: List<Tile>,
+        new: List<Tile>,
+    ) {
+        if (BuildConfig.DEBUG) {
+            val violator = findMutatedFixedTile(old, new)
+            check(violator == null) {
+                "Fixed tile invariant violated: tile id=${violator?.id} letter changed while isFixed=true"
             }
         }
     }
