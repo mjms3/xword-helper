@@ -331,4 +331,56 @@ class GridViewModelTest {
             viewModel.handleIntent(GridIntent.ClearKeyboardRequested)
             assertFalse(viewModel.uiState.value.focusTileRequested)
         }
+
+    @Test
+    fun typeLetterDoesNotOverwriteFixedTile() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(2)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'B'))
+            val state = viewModel.uiState.value
+            assertEquals('A', state.tiles[0].letter)
+            assertTrue(state.tiles[0].isFixed)
+        }
+
+    @Test
+    fun typeLetterStillWritesUnfixedTile() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(2)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'B'))
+            assertEquals(
+                'B',
+                viewModel.uiState.value.tiles[1]
+                    .letter,
+            )
+        }
+
+    @Test
+    fun backspaceDoesNotClearFixedTileButRetreatsCursor() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'A'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(1))
+            viewModel.handleIntent(GridIntent.MoveCursor(1))
+            viewModel.handleIntent(GridIntent.Backspace)
+            val state = viewModel.uiState.value
+            assertEquals('A', state.tiles[1].letter)
+            assertTrue(state.tiles[1].isFixed)
+            assertEquals(0, state.cursorIndex)
+        }
+
+    @Test
+    fun backspaceStillClearsUnfixedTile() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(2)))
+            viewModel.handleIntent(GridIntent.TypeLetter(1, 'A'))
+            viewModel.handleIntent(GridIntent.MoveCursor(1))
+            viewModel.handleIntent(GridIntent.Backspace)
+            val state = viewModel.uiState.value
+            assertNull(state.tiles[1].letter)
+            assertEquals(0, state.cursorIndex)
+        }
 }
