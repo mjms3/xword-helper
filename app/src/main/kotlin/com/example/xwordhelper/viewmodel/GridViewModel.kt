@@ -228,8 +228,7 @@ class GridViewModel(
         index: Int,
         char: Char,
     ): GridUiState {
-        val target = state.tiles.getOrNull(index) ?: return state
-        if (target.isFixed) return state
+        val target = state.tiles.getOrNull(index)?.takeIf { !it.isFixed } ?: return state
         val updatedTiles =
             state.tiles
                 .toMutableList()
