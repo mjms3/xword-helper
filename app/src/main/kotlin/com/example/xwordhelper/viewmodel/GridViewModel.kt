@@ -28,7 +28,7 @@ internal fun findMutatedFixedTile(
     val newById = new.associateBy { it.id }
     return old.firstOrNull { previous ->
         previous.isFixed &&
-            newById[previous.id]?.let { it.letter != previous.letter } == true
+            newById[previous.id]?.let { it.isFixed && it.letter != previous.letter } == true
     }
 }
 

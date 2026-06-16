@@ -5,6 +5,7 @@ import com.example.xwordhelper.model.Tile
 import com.example.xwordhelper.util.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -65,6 +66,21 @@ class FixedTileInvariantTest {
     }
 
     @Test
+    fun newSessionReplacesFixedTileWithUnfixedSameIdReturnsNull() {
+        val oldTiles =
+            listOf(
+                Tile(id = 0, letter = 'A', isFixed = true),
+                Tile(id = 1, letter = 'B', isFixed = false),
+            )
+        val newTiles =
+            listOf(
+                Tile(id = 0, letter = null, isFixed = false),
+                Tile(id = 1, letter = null, isFixed = false),
+            )
+        assertNull(findMutatedFixedTile(oldTiles, newTiles))
+    }
+
+    @Test
     fun legitimateTransitionSequenceDoesNotThrow() =
         runTest {
             viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
@@ -73,5 +89,20 @@ class FixedTileInvariantTest {
             viewModel.handleIntent(GridIntent.TypeLetter(0, 'B'))
             viewModel.handleIntent(GridIntent.TypeLetter(1, 'C'))
             viewModel.handleIntent(GridIntent.SwapTiles(1, 2))
+        }
+
+    @Test
+    fun newSessionAfterFixedTilesDoesNotCrash() =
+        runTest {
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            viewModel.handleIntent(GridIntent.TypeLetter(0, 'A'))
+            viewModel.handleIntent(GridIntent.ToggleFixed(0))
+            viewModel.handleIntent(GridIntent.SetWordLengths(listOf(3)))
+            val state = viewModel.uiState.value
+            assertEquals(3, state.tiles.size)
+            state.tiles.forEach { tile ->
+                assertNull(tile.letter)
+                assertFalse(tile.isFixed)
+            }
         }
 }
