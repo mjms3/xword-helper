@@ -11,3 +11,4 @@
 *.jks
 *.keystore
 /node_modules
+/.claude/worktrees
